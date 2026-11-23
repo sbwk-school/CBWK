@@ -39,11 +39,11 @@
       { key: "ม.4-6", label: "ม.4-6 (ม่วงพาสเทล)", colorName: "ม่วง", color: "purple", cellBg: "bg-purple-50", rowHover: "hover:bg-purple-100/80", badgeClass: "bg-purple-200/90 text-purple-950 border-purple-300", borderClass: "border-l-purple-500", dotClass: "bg-purple-500", textClass: "text-purple-950" }
     ],
     THAI_DAY_CONFIG = {
-      "จันทร์": { name: "วันจันทร์", colorName: "เหลือง", activeClass: "bg-amber-200 text-amber-950 border-amber-400 shadow-xs ring-2 ring-amber-400/50 font-black", inactiveClass: "bg-amber-50/80 text-amber-900 border-amber-200/80 hover:bg-amber-100 hover:border-amber-300", dotClass: "bg-amber-500", badgeClass: "bg-amber-100 text-amber-900 border-amber-300" },
-      "อังคาร": { name: "วันอังคาร", colorName: "ชมพู", activeClass: "bg-pink-200 text-pink-950 border-pink-400 shadow-xs ring-2 ring-pink-400/50 font-black", inactiveClass: "bg-pink-50/80 text-pink-900 border-pink-200/80 hover:bg-pink-100 hover:border-pink-300", dotClass: "bg-pink-500", badgeClass: "bg-pink-100 text-pink-900 border-pink-300" },
-      "พุธ": { name: "วันพุธ", colorName: "เขียว", activeClass: "bg-emerald-200 text-emerald-950 border-emerald-400 shadow-xs ring-2 ring-emerald-400/50 font-black", inactiveClass: "bg-emerald-50/80 text-emerald-900 border-emerald-200/80 hover:bg-emerald-100 hover:border-emerald-300", dotClass: "bg-emerald-500", badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-300" },
-      "พฤหัสบดี": { name: "วันพฤหัสบดี", colorName: "ส้ม", activeClass: "bg-orange-200 text-orange-950 border-orange-400 shadow-xs ring-2 ring-orange-400/50 font-black", inactiveClass: "bg-orange-50/80 text-orange-900 border-orange-200/80 hover:bg-orange-100 hover:border-orange-300", dotClass: "bg-orange-500", badgeClass: "bg-orange-100 text-orange-900 border-orange-300" },
-      "ศุกร์": { name: "วันศุกร์", colorName: "ฟ้า", activeClass: "bg-sky-200 text-sky-950 border-sky-400 shadow-xs ring-2 ring-sky-400/50 font-black", inactiveClass: "bg-sky-50/80 text-sky-900 border-sky-200/80 hover:bg-sky-100 hover:border-sky-300", dotClass: "bg-sky-500", badgeClass: "bg-sky-100 text-sky-900 border-sky-300" }
+      "จันทร์": { name: "วันจันทร์", colorName: "เหลือง", activeClass: "bg-amber-200 text-amber-950 border-amber-400 shadow-sm ring-2 ring-amber-400/50 font-black", inactiveClass: "bg-amber-50/80 text-amber-900 border-amber-200/80 hover:bg-amber-100 hover:border-amber-300", dotClass: "bg-amber-500", badgeClass: "bg-amber-100 text-amber-900 border-amber-300" },
+      "อังคาร": { name: "วันอังคาร", colorName: "ชมพู", activeClass: "bg-pink-200 text-pink-950 border-pink-400 shadow-sm ring-2 ring-pink-400/50 font-black", inactiveClass: "bg-pink-50/80 text-pink-900 border-pink-200/80 hover:bg-pink-100 hover:border-pink-300", dotClass: "bg-pink-500", badgeClass: "bg-pink-100 text-pink-900 border-pink-300" },
+      "พุธ": { name: "วันพุธ", colorName: "เขียว", activeClass: "bg-emerald-200 text-emerald-950 border-emerald-400 shadow-sm ring-2 ring-emerald-400/50 font-black", inactiveClass: "bg-emerald-50/80 text-emerald-900 border-emerald-200/80 hover:bg-emerald-100 hover:border-emerald-300", dotClass: "bg-emerald-500", badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-300" },
+      "พฤหัสบดี": { name: "วันพฤหัสบดี", colorName: "ส้ม", activeClass: "bg-orange-200 text-orange-950 border-orange-400 shadow-sm ring-2 ring-orange-400/50 font-black", inactiveClass: "bg-orange-50/80 text-orange-900 border-orange-200/80 hover:bg-orange-100 hover:border-orange-300", dotClass: "bg-orange-500", badgeClass: "bg-orange-100 text-orange-900 border-orange-300" },
+      "ศุกร์": { name: "วันศุกร์", colorName: "ฟ้า", activeClass: "bg-sky-200 text-sky-950 border-sky-400 shadow-sm ring-2 ring-sky-400/50 font-black", inactiveClass: "bg-sky-50/80 text-sky-900 border-sky-200/80 hover:bg-sky-100 hover:border-sky-300", dotClass: "bg-sky-500", badgeClass: "bg-sky-100 text-sky-900 border-sky-300" }
     },
     DEFAULT_TEACHER_GRADES = {},
     DEFAULT_ACADEMIC_CALENDAR = {}
@@ -145,7 +145,7 @@
             <div class="w-20 h-20 bg-gradient-to-tr from-indigo-600 via-indigo-700 to-blue-600 text-white rounded-3xl flex items-center justify-center shadow-xl shadow-indigo-500/25 ring-8 ring-indigo-50/90 transform hover:scale-105 transition-transform duration-300">
               <i data-lucide="shield-check" class="w-10 h-10 text-white"></i>
             </div>
-            <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-500 text-white rounded-full flex items-center justify-center ring-2 ring-white shadow-xs">
+            <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-emerald-500 text-white rounded-full flex items-center justify-center ring-2 ring-white shadow-sm">
               <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
             </div>
           </div>
@@ -164,19 +164,19 @@
             <div class="pin-slot w-13 h-16 sm:w-14 sm:h-18 rounded-2xl border-2 border-indigo-600 bg-white flex items-center justify-center transition-all duration-200 shadow-md ring-4 ring-indigo-100" data-index="0">
               <span class="slot-dot w-2 h-2 rounded-full bg-indigo-400 animate-pulse transition-all duration-150"></span>
             </div>
-            <div class="pin-slot w-13 h-16 sm:w-14 sm:h-18 rounded-2xl border-2 border-slate-200/90 bg-slate-50/70 flex items-center justify-center transition-all duration-200 shadow-2xs" data-index="1">
+            <div class="pin-slot w-13 h-16 sm:w-14 sm:h-18 rounded-2xl border-2 border-slate-200/90 bg-slate-50/70 flex items-center justify-center transition-all duration-200 shadow-sm" data-index="1">
               <span class="slot-dot w-2.5 h-2.5 rounded-full bg-slate-300 transition-all duration-150"></span>
             </div>
-            <div class="pin-slot w-13 h-16 sm:w-14 sm:h-18 rounded-2xl border-2 border-slate-200/90 bg-slate-50/70 flex items-center justify-center transition-all duration-200 shadow-2xs" data-index="2">
+            <div class="pin-slot w-13 h-16 sm:w-14 sm:h-18 rounded-2xl border-2 border-slate-200/90 bg-slate-50/70 flex items-center justify-center transition-all duration-200 shadow-sm" data-index="2">
               <span class="slot-dot w-2.5 h-2.5 rounded-full bg-slate-300 transition-all duration-150"></span>
             </div>
-            <div class="pin-slot w-13 h-16 sm:w-14 sm:h-18 rounded-2xl border-2 border-slate-200/90 bg-slate-50/70 flex items-center justify-center transition-all duration-200 shadow-2xs" data-index="3">
+            <div class="pin-slot w-13 h-16 sm:w-14 sm:h-18 rounded-2xl border-2 border-slate-200/90 bg-slate-50/70 flex items-center justify-center transition-all duration-200 shadow-sm" data-index="3">
               <span class="slot-dot w-2.5 h-2.5 rounded-full bg-slate-300 transition-all duration-150"></span>
             </div>
           </div>
 
           <!-- Error Alert Banner -->
-          <div id="pin-error-msg" class="text-xs text-rose-600 bg-rose-50 border border-rose-200/90 py-2.5 px-4 rounded-xl font-bold mb-5 hidden animate-in fade-in flex items-center justify-center gap-2 shadow-2xs">
+          <div id="pin-error-msg" class="text-xs text-rose-600 bg-rose-50 border border-rose-200/90 py-2.5 px-4 rounded-xl font-bold mb-5 hidden animate-in fade-in flex items-center justify-center gap-2 shadow-sm">
             <i data-lucide="alert-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>
             <span>รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</span>
           </div>
@@ -212,15 +212,15 @@
         const dot = slot.querySelector('.slot-dot');
         if (idx < val.length) {
           // Filled slot
-          slot.className = "pin-slot w-13 h-16 sm:w-14 sm:h-18 rounded-2xl border-2 border-indigo-500 bg-indigo-50/40 flex items-center justify-center transition-all duration-150 shadow-xs ring-2 ring-indigo-200/60";
-          if (dot) dot.className = "slot-dot w-3.5 h-3.5 rounded-full bg-indigo-600 shadow-xs shadow-indigo-500/40 scale-125 transition-all duration-150";
+          slot.className = "pin-slot w-13 h-16 sm:w-14 sm:h-18 rounded-2xl border-2 border-indigo-500 bg-indigo-50/40 flex items-center justify-center transition-all duration-150 shadow-sm ring-2 ring-indigo-200/60";
+          if (dot) dot.className = "slot-dot w-3.5 h-3.5 rounded-full bg-indigo-600 shadow-sm shadow-indigo-500/40 scale-125 transition-all duration-150";
         } else if (idx === val.length) {
           // Current active typing slot
           slot.className = "pin-slot w-13 h-16 sm:w-14 sm:h-18 rounded-2xl border-2 border-indigo-600 bg-white flex items-center justify-center transition-all duration-150 shadow-md ring-4 ring-indigo-100";
           if (dot) dot.className = "slot-dot w-2 h-2 rounded-full bg-indigo-400 animate-pulse transition-all duration-150";
         } else {
           // Empty slot
-          slot.className = "pin-slot w-13 h-16 sm:w-14 sm:h-18 rounded-2xl border-2 border-slate-200/90 bg-slate-50/70 flex items-center justify-center transition-all duration-150 shadow-2xs";
+          slot.className = "pin-slot w-13 h-16 sm:w-14 sm:h-18 rounded-2xl border-2 border-slate-200/90 bg-slate-50/70 flex items-center justify-center transition-all duration-150 shadow-sm";
           if (dot) dot.className = "slot-dot w-2.5 h-2.5 rounded-full bg-slate-300 transition-all duration-150";
         }
       });
@@ -315,7 +315,7 @@
     container.innerHTML = `
       <div class="max-w-7xl mx-auto space-y-6">
 
-        <div class="glass-card rounded-2xl shadow-xs border border-slate-200/80 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="glass-card rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2.5">
               <span class="p-2.5 bg-gradient-to-tr from-slate-800 to-slate-950 text-white rounded-2xl shadow-sm">
@@ -331,13 +331,13 @@
 
           <div class="flex flex-wrap items-center justify-end gap-2">
             ${(typeof window.firebase !== 'undefined' && window.firebase.apps && window.firebase.apps.length > 0 && navigator.onLine !== false) ? `
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300/80 shadow-2xs">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300/80 shadow-sm">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span class="admin-cloud-label-full hidden sm:inline">เชื่อมต่อคลาวด์ Firebase แล้ว (${(config && config.projectId) || 'arrange-c24b2'})</span>
                 <span class="admin-cloud-label-compact sm:hidden">เชื่อมต่อแล้ว</span>
               </span>
             ` : `
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300/80 shadow-2xs">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300/80 shadow-sm">
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                 <span class="admin-cloud-label-full hidden sm:inline">โหมดออฟไลน์ / บันทึกในเครื่อง (LocalStorage)</span>
                 <span class="admin-cloud-label-compact sm:hidden">โหมดออฟไลน์</span>
@@ -345,14 +345,14 @@
             `}
 
             <button id="btn-open-reset-confirm" type="button"
-              class="btn-press hover-lift-sm inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl border border-rose-200/80 transition-colors cursor-pointer shadow-2xs"
+              class="btn-press hover-lift-sm inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl border border-rose-200/80 transition-colors cursor-pointer shadow-sm"
               title="ล้างประวัติการลาและการสอนแทน">
               <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
               ล้างประวัติ
             </button>
 
             <button id="btn-lock-admin" 
-              class="btn-press hover-lift-sm inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-bold rounded-xl border border-slate-200/80 transition-colors cursor-pointer shadow-2xs"
+              class="btn-press hover-lift-sm inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-bold rounded-xl border border-slate-200/80 transition-colors cursor-pointer shadow-sm"
               title="ล็อคหน้าแอดมิน">
               <i data-lucide="log-out" class="w-4 h-4"></i>
               ล็อคระบบ
@@ -361,31 +361,31 @@
         </div>
 
         <!-- Admin Sub-Navigation (Segmented Glass Pills) -->
-        <div class="p-1 bg-slate-100/80 backdrop-blur-xs rounded-2xl border border-slate-200/60 inline-flex flex-wrap gap-1">
-          <button class="admin-tab-btn btn-press px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${activeAdminTab === 'school' ? 'bg-white text-indigo-700 shadow-xs border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
+        <div class="p-1 bg-slate-100/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 inline-flex flex-wrap gap-1">
+          <button class="admin-tab-btn btn-press px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${activeAdminTab === 'school' ? 'bg-white text-indigo-700 shadow-sm border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
             data-tab="school">
             <i data-lucide="building-2" class="w-4 h-4 inline mr-1.5 text-amber-500"></i>
             <span class="admin-tab-label-wide hidden sm:inline">ข้อมูลโรงเรียน & ผู้บริหาร</span>
             <span class="admin-tab-label-mobile sm:hidden">โรงเรียน</span>
           </button>
-          <button class="admin-tab-btn btn-press px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${activeAdminTab === 'periods' ? 'bg-white text-indigo-700 shadow-xs border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
+          <button class="admin-tab-btn btn-press px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${activeAdminTab === 'periods' ? 'bg-white text-indigo-700 shadow-sm border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
             data-tab="periods">
             <i data-lucide="clock" class="w-4 h-4 inline mr-1.5 text-blue-500"></i>
             <span class="admin-tab-label-wide hidden sm:inline">คาบเรียน & รายชื่อครู</span>
             <span class="admin-tab-label-mobile sm:hidden">คาบ & ครู</span>
           </button>
-          <button class="admin-tab-btn btn-press px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${activeAdminTab === 'sheet' ? 'bg-white text-indigo-700 shadow-xs border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
+          <button class="admin-tab-btn btn-press px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${activeAdminTab === 'sheet' ? 'bg-white text-indigo-700 shadow-sm border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
             data-tab="sheet">
             <i data-lucide="sheet" class="w-4 h-4 inline mr-1.5 text-indigo-500"></i>
             <span>ตารางสอน</span>
           </button>
-          <button class="admin-tab-btn btn-press px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${activeAdminTab === 'calendar' ? 'bg-white text-indigo-700 shadow-xs border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
+          <button class="admin-tab-btn btn-press px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${activeAdminTab === 'calendar' ? 'bg-white text-indigo-700 shadow-sm border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
             data-tab="calendar">
             <i data-lucide="calendar-days" class="w-4 h-4 inline mr-1.5 text-emerald-500"></i>
             <span class="admin-tab-label-wide hidden sm:inline">ปฏิทินภาคเรียน & วันหยุด</span>
             <span class="admin-tab-label-mobile sm:hidden">ปฏิทินเทอม</span>
           </button>
-          <button class="admin-tab-btn btn-press px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${activeAdminTab === 'teaching-load' ? 'bg-white text-indigo-700 shadow-xs border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
+          <button class="admin-tab-btn btn-press px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all cursor-pointer ${activeAdminTab === 'teaching-load' ? 'bg-white text-indigo-700 shadow-sm border border-slate-200/80' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}"
             data-tab="teaching-load">
             <i data-lucide="calculator" class="w-4 h-4 inline mr-1.5 text-indigo-500"></i>
             <span class="admin-tab-label-wide hidden sm:inline">คำนวณคาบสอนจริง</span>
@@ -820,13 +820,13 @@
     if (existingModal) existingModal.remove();
 
     const modalHtml = `
-      <div id="excel-analysis-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+      <div id="excel-analysis-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
         <div class="glass-card bg-white rounded-3xl shadow-2xl border border-slate-200/90 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
           
           <!-- Modal Header -->
           <div class="px-6 py-4 bg-gradient-to-r from-emerald-50 via-teal-50 to-white border-b border-emerald-100 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
-              <span class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-600 flex items-center justify-center text-white shadow-xs shadow-emerald-500/30">
+              <span class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-600 flex items-center justify-center text-white shadow-sm shadow-emerald-500/30">
                 <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
               </span>
               <div>
@@ -847,7 +847,7 @@
 
           <!-- Modal Stats Row -->
           <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-            <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
+            <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-sm">
               <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
                 <i data-lucide="users" class="w-3.5 h-3.5 text-indigo-500"></i>
                 <span>ตรวจพบคุณครู</span>
@@ -855,7 +855,7 @@
               <div class="text-lg font-black text-slate-800 mt-1">${analysisResult.teachers.length} <span class="text-xs font-normal text-slate-500">ท่าน</span></div>
             </div>
 
-            <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
+            <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-sm">
               <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
                 <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-500"></i>
                 <span>ตารางสอน</span>
@@ -863,7 +863,7 @@
               <div class="text-lg font-black text-slate-800 mt-1">5 <span class="text-xs font-normal text-slate-500">วัน (จันทร์-ศุกร์)</span></div>
             </div>
 
-            <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
+            <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-sm">
               <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
                 <i data-lucide="book-open" class="w-3.5 h-3.5 text-blue-500"></i>
                 <span>คาบเรียนที่อ่านได้</span>
@@ -871,7 +871,7 @@
               <div class="text-lg font-black text-slate-800 mt-1">${analysisResult.totalSlots} <span class="text-xs font-normal text-slate-500">คาบ</span></div>
             </div>
 
-            <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
+            <div class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-sm">
               <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
                 <i data-lucide="palette" class="w-3.5 h-3.5 text-amber-500"></i>
                 <span>ช่วงชั้นที่จำแนกได้</span>
@@ -893,7 +893,7 @@
               <span class="text-[11px] text-slate-400 font-normal">เรียงตามลำดับในไฟล์ Excel</span>
             </div>
 
-            <div class="border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-2xs">
+            <div class="border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm">
               <table class="w-full text-xs">
                 <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
                   <tr>
@@ -912,12 +912,12 @@
                     return `
                       <tr class="hover:bg-slate-50/80 transition-colors">
                         <td class="text-center font-bold text-slate-500 py-2.5 px-3">${idx + 1}</td>
-                        <td class="py-2.5 px-4 font-bold text-slate-800">${teacherName}</td>
+                        <td class="py-2.5 px-4 font-bold text-slate-800">${escapeAttr(teacherName)}</td>
                         <td class="py-2.5 px-4">
-                          <select class="modal-grade-select px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-800 focus:ring-2 focus:ring-emerald-500 cursor-pointer shadow-2xs"
-                            data-teacher="${teacherName}">
+                          <select class="modal-grade-select px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-800 focus:ring-2 focus:ring-emerald-500 cursor-pointer shadow-sm"
+                            data-teacher="${escapeAttr(teacherName)}">
                             ${(GRADE_BANDS || []).map(b => `
-                              <option value="${b.key}" ${b.key === grade ? 'selected' : ''}>${b.key} (${b.colorName})</option>
+                              <option value="${escapeAttr(b.key)}" ${b.key === grade ? 'selected' : ''}>${escapeAttr(b.key)} (${escapeAttr(b.colorName)})</option>
                             `).join('')}
                           </select>
                         </td>
@@ -947,7 +947,7 @@
             </button>
 
             <button id="btn-confirm-apply-excel" type="button"
-              class="btn-press hover-lift-sm px-6 py-2.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-bold rounded-xl shadow-xs shadow-emerald-500/25 transition-all flex items-center gap-2 cursor-pointer">
+              class="btn-press hover-lift-sm px-6 py-2.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-bold rounded-xl shadow-sm shadow-emerald-500/25 transition-all flex items-center gap-2 cursor-pointer">
               <i data-lucide="check-circle" class="w-4 h-4"></i>
               <span>นำเข้าข้อมูลสู่ตารางและบันทึก (${analysisResult.teachers.length} ท่าน)</span>
             </button>
@@ -1026,10 +1026,10 @@
     };
 
     container.innerHTML = `
-      <div class="glass-card rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-4">
+      <div class="glass-card rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-4">
         
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div class="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl border border-slate-200/70 shadow-2xs">
+          <div class="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl border border-slate-200/70 shadow-sm">
             <span class="text-xs font-bold text-slate-500 px-2 flex items-center gap-1">
               <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
               <span>เลือกวัน:</span>
@@ -1037,7 +1037,7 @@
             ${days.map(day => {
               const cfg = (THAI_DAY_CONFIG && THAI_DAY_CONFIG[day]) || {
                 colorName: '',
-                activeClass: 'bg-white text-indigo-700 shadow-xs border border-slate-200/80 font-black',
+                activeClass: 'bg-white text-indigo-700 shadow-sm border border-slate-200/80 font-black',
                 inactiveClass: 'text-slate-600 hover:text-slate-900 hover:bg-white/60 border border-transparent',
                 dotClass: 'bg-indigo-500'
               };
@@ -1046,7 +1046,7 @@
                 <button class="sheet-day-btn btn-press inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer border ${isSelected ? cfg.activeClass : cfg.inactiveClass}"
                   data-day="${day}"
                   title="ตารางสอนวัน${day} (สี${cfg.colorName})">
-                  <span class="w-2.5 h-2.5 rounded-full ${cfg.dotClass} ${isSelected ? 'ring-2 ring-white/90 shadow-2xs' : ''}"></span>
+                  <span class="w-2.5 h-2.5 rounded-full ${cfg.dotClass} ${isSelected ? 'ring-2 ring-white/90 shadow-sm' : ''}"></span>
                   <span>วัน${day}</span>
                 </button>
               `;
@@ -1065,7 +1065,7 @@
 
               <!-- ปุ่มยกเลิกการแก้ไข -->
               <button id="btn-cancel-edit-sheet" 
-                class="btn-press hover-lift-sm px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl border border-slate-300 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                class="btn-press hover-lift-sm px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl border border-slate-300 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
                 title="ยกเลิกการแก้ไขและคืนค่าเดิมก่อนหน้า">
                 <i data-lucide="x" class="w-4 h-4"></i>
                 <span>ยกเลิก</span>
@@ -1073,7 +1073,7 @@
             ` : `
               <!-- ปุ่มเข้าสู่โหมดแก้ไขตารางสอน -->
               <button id="btn-toggle-edit-sheet" 
-                class="btn-press hover-lift-sm px-4 py-2 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-bold rounded-xl shadow-xs shadow-indigo-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
+                class="btn-press hover-lift-sm px-4 py-2 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-bold rounded-xl shadow-sm shadow-indigo-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
                 title="เปิดโหมดแก้ไขตารางสอน เพื่อคลิกพิมพ์แก้ข้อมูลในช่องได้เหมือน Excel">
                 <i data-lucide="edit-3" class="w-4 h-4"></i>
                 <span>แก้ไขตารางสอน</span>
@@ -1081,14 +1081,14 @@
             `}
 
             <button id="btn-add-teacher-row" 
-              class="btn-press hover-lift-sm px-3 py-1.5 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 text-xs font-bold rounded-xl border border-slate-200/80 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs">
+              class="btn-press hover-lift-sm px-3 py-1.5 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 text-xs font-bold rounded-xl border border-slate-200/80 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm">
               <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
               <span>เพิ่มคุณครู</span>
             </button>
 
             <!-- 1. ปุ่มดาวน์โหลด Excel -->
             <button id="btn-export-excel" 
-              class="btn-press hover-lift-sm px-3.5 py-2 bg-white hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 text-xs font-bold rounded-xl border border-slate-200/80 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              class="btn-press hover-lift-sm px-3.5 py-2 bg-white hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 text-xs font-bold rounded-xl border border-slate-200/80 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
               title="ดาวน์โหลดตารางสอน Excel เพื่อแก้ไขตารางแล้วนำกลับมาอัปโหลด">
               <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
               <span>ดาวน์โหลด Excel</span>
@@ -1096,7 +1096,7 @@
 
             <!-- 2. ปุ่มอัปโหลด Excel (แทนที่บันทึกเดิมตามที่ขอ) -->
             <button id="btn-upload-excel" 
-              class="btn-press hover-lift-sm px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-xs shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
+              class="btn-press hover-lift-sm px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-sm shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
               title="อัปโหลดไฟล์ Excel (.xlsx) เพื่อวิเคราะห์รายชื่อครูและวิชาสอนเข้าสู่ตารางอัตโนมัติ">
               <i data-lucide="upload" class="w-4 h-4"></i>
               <span>อัปโหลด Excel</span>
@@ -1113,7 +1113,7 @@
           </span>
 
           <button type="button" 
-            class="sheet-grade-filter-btn btn-press px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${sheetFilterGrade === 'ALL' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}" 
+            class="sheet-grade-filter-btn btn-press px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${sheetFilterGrade === 'ALL' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}" 
             data-grade="ALL">
             ทั้งหมด (${activeTeachers.length})
           </button>
@@ -1123,7 +1123,7 @@
             const isSelected = sheetFilterGrade === b.key;
             return `
               <button type="button" 
-                class="sheet-grade-filter-btn btn-press inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border ${b.badgeClass} ${isSelected ? 'ring-2 ring-indigo-500/40 shadow-xs scale-105 font-black' : 'opacity-85 hover:opacity-100 shadow-2xs'}" 
+                class="sheet-grade-filter-btn btn-press inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border ${b.badgeClass} ${isSelected ? 'ring-2 ring-indigo-500/40 shadow-sm scale-105 font-black' : 'opacity-85 hover:opacity-100 shadow-sm'}" 
                 data-grade="${b.key}"
                 title="คลิกเพื่อกรองดูเฉพาะ ${b.key}">
                 <span class="w-2 h-2 rounded-full ${b.dotClass}"></span>
@@ -1135,14 +1135,14 @@
         </div>
 
         ${isSheetEditMode ? `
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-950 bg-amber-50/90 p-3 rounded-xl border-2 border-amber-300 shadow-2xs animate-in fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-950 bg-amber-50/90 p-3 rounded-xl border-2 border-amber-300 shadow-sm animate-in fade-in">
             <div class="flex items-center gap-2">
               <span class="p-1.5 bg-amber-200 text-amber-900 rounded-lg shrink-0">
                 <i data-lucide="edit-3" class="w-4 h-4"></i>
               </span>
               <span><strong>โหมดแก้ไขตารางสอนเปิดอยู่:</strong> คลิกพิมพ์แก้ไขวิชา/ห้องในแต่ละช่องได้เหมือน Excel เมื่อแก้ไขเสร็จแล้วกด <strong>"บันทึกข้อมูล"</strong></span>
             </div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black bg-amber-200 text-amber-950 border border-amber-400 self-start sm:self-auto shadow-2xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black bg-amber-200 text-amber-950 border border-amber-400 self-start sm:self-auto shadow-sm">
               <span class="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span>
               <span>กำลังแก้ไขวัน${selectedDay}</span>
             </span>
@@ -1153,16 +1153,16 @@
               <i data-lucide="info" class="w-4 h-4 text-indigo-600 shrink-0"></i>
               <span>กำลังแสดงตารางสอน<strong>วัน${selectedDay}</strong> — กดปุ่ม <strong>"แก้ไขตารางสอน"</strong> หรือคลิกที่ช่องตารางเพื่อแก้ไขข้อมูลเหมือน Excel</span>
             </div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black border ${currentDayConfig.badgeClass} self-start sm:self-auto shadow-2xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black border ${currentDayConfig.badgeClass} self-start sm:self-auto shadow-sm">
               <span class="w-2 h-2 rounded-full ${currentDayConfig.dotClass}"></span>
               <span>วัน${selectedDay} (${currentDayConfig.colorName})</span>
             </span>
           </div>
         `}
 
-        <div class="sheet-scroll overflow-x-auto border border-slate-200/80 rounded-2xl bg-white shadow-2xs">
+        <div class="sheet-scroll overflow-x-auto border border-slate-200/80 rounded-2xl bg-white shadow-sm">
           <table class="sheet-table w-full text-xs">
-            <thead class="bg-slate-100 text-slate-700 font-bold shadow-xs">
+            <thead class="bg-slate-100 text-slate-700 font-bold shadow-sm">
               <tr>
                 <th class="py-2.5 px-2 text-center w-12">ลำดับ</th>
                 <th class="py-2.5 px-4 text-left w-64">รายชื่อคุณครู</th>
@@ -1193,12 +1193,12 @@
                     </td>
                     <td class="px-2.5 py-1 font-semibold text-slate-800 ${band.cellBg}">
                       <div class="flex items-center gap-1.5">
-                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black border ${band.badgeClass} shrink-0 select-none shadow-2xs" title="ช่วงชั้น: ${band.label}">
+                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black border ${band.badgeClass} shrink-0 select-none shadow-sm" title="ช่วงชั้น: ${band.label}">
                           ${band.key}
                         </span>
                         ${isSheetEditMode ? `
                           <input type="text" value="${escapeAttr(teacherName)}" 
-                            class="teacher-name-input sheet-cell-edit-input flex-1 py-1 px-2 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-lg shadow-2xs focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
+                            class="teacher-name-input sheet-cell-edit-input flex-1 py-1 px-2 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-lg shadow-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
                             data-index="${tIdx}" data-oldname="${escapeAttr(teacherName)}">
                         ` : `
                           <span class="view-mode-cell font-bold text-slate-800 py-1 px-1.5 cursor-pointer hover:text-indigo-600 transition-colors"
@@ -1215,7 +1215,7 @@
                           ${isSheetEditMode ? `
                             <input type="text" value="${escapeAttr(val)}" 
                               placeholder="${period.isBreak ? 'พักกลางวัน' : '-'}" 
-                              class="grid-cell-input sheet-cell-edit-input w-full py-1.5 px-2 text-center text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-lg shadow-2xs hover:border-indigo-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
+                              class="grid-cell-input sheet-cell-edit-input w-full py-1.5 px-2 text-center text-xs font-bold text-slate-900 bg-white border border-slate-300 rounded-lg shadow-sm hover:border-indigo-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
                               data-tindex="${tIdx}" data-pindex="${pIdx}">
                           ` : `
                             <div class="view-mode-cell py-1.5 px-2 text-center text-xs font-semibold text-slate-800 cursor-pointer hover:bg-white/80 hover:text-indigo-700 transition-all select-none rounded-lg"
@@ -1711,7 +1711,7 @@
       });
 
     container.innerHTML = `
-      <div class="glass-card rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-6 w-full">
+      <div class="glass-card rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-6 w-full">
         
         <!-- Header & Top Save Button -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -1725,7 +1725,7 @@
             <p class="text-xs text-slate-500 mt-0.5">กำหนดชื่อคาบ ช่วงเวลา และระบุคาบพักกลางวันสำหรับแสดงผลในเอกสารและตารางสอน</p>
           </div>
           <button type="button" 
-            class="btn-save-periods-action btn-press hover-lift-sm px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs shadow-indigo-500/20 transition-all flex items-center gap-1.5 cursor-pointer shrink-0">
+            class="btn-save-periods-action btn-press hover-lift-sm px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm shadow-indigo-500/20 transition-all flex items-center gap-1.5 cursor-pointer shrink-0">
             <i data-lucide="save" class="w-4 h-4"></i>
             <span>บันทึกการตั้งค่า</span>
           </button>
@@ -1735,12 +1735,12 @@
         <div class="overflow-x-auto pb-3 sheet-scroll -mx-1 px-1">
           <div class="admin-periods-grid grid gap-2.5 sm:gap-3 min-w-[920px] 2xl:min-w-0" style="grid-template-columns: repeat(${activePeriods.length}, minmax(0, 1fr));">
             ${activePeriods.map((p, idx) => `
-              <div class="glass-card-subtle hover-lift-sm rounded-2xl p-3 border transition-all flex flex-col justify-between gap-3 shadow-2xs ${p.isBreak ? 'border-amber-300/90 bg-amber-50/50 ring-1 ring-amber-300/40' : 'border-slate-200/90 bg-white/95'}">
+              <div class="glass-card-subtle hover-lift-sm rounded-2xl p-3 border transition-all flex flex-col justify-between gap-3 shadow-sm ${p.isBreak ? 'border-amber-300/90 bg-amber-50/50 ring-1 ring-amber-300/40' : 'border-slate-200/90 bg-white/95'}">
                 
                 <!-- Card Top: Badge, Name & Break Checkbox -->
                 <div class="flex items-center justify-between pb-2 border-b ${p.isBreak ? 'border-amber-200/70' : 'border-slate-100'}">
                   <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="w-6 h-6 rounded-lg text-xs font-extrabold flex items-center justify-center text-white shadow-2xs shrink-0 ${p.isBreak ? 'bg-gradient-to-tr from-amber-500 to-orange-500 shadow-amber-500/25' : 'bg-gradient-to-tr from-indigo-500 to-blue-600 shadow-indigo-500/25'}">
+                    <span class="w-6 h-6 rounded-lg text-xs font-extrabold flex items-center justify-center text-white shadow-sm shrink-0 ${p.isBreak ? 'bg-gradient-to-tr from-amber-500 to-orange-500 shadow-amber-500/25' : 'bg-gradient-to-tr from-indigo-500 to-blue-600 shadow-indigo-500/25'}">
                       ${p.id}
                     </span>
                     <span class="text-xs font-bold truncate ${p.isBreak ? 'text-amber-900' : 'text-slate-800'}" title="${p.name || `คาบ ${p.id}`}">
@@ -1758,14 +1758,14 @@
                 <div class="space-y-2">
                   <div>
                     <label class="block text-[10px] font-bold text-slate-400 mb-1">ชื่อคาบ:</label>
-                    <input type="text" value="${p.name}" placeholder="เช่น คาบ 1" 
-                      class="period-name-input w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-indigo-500 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-100 transition-all shadow-2xs"
+                    <input type="text" value="${escapeAttr(p.name)}" placeholder="เช่น คาบ 1" 
+                      class="period-name-input w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-indigo-500 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-100 transition-all shadow-sm"
                       data-index="${idx}">
                   </div>
                   <div>
                     <label class="block text-[10px] font-bold text-slate-400 mb-1">ช่วงเวลา:</label>
-                    <input type="text" value="${p.time}" placeholder="08.30 - 09.30" 
-                      class="period-time-input w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-indigo-500 rounded-lg px-1.5 py-1 text-[11px] font-semibold text-slate-700 text-center outline-none focus:ring-2 focus:ring-indigo-100 transition-all shadow-2xs tracking-tight"
+                    <input type="text" value="${escapeAttr(p.time)}" placeholder="08.30 - 09.30" 
+                      class="period-time-input w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-indigo-500 rounded-lg px-1.5 py-1 text-[11px] font-semibold text-slate-700 text-center outline-none focus:ring-2 focus:ring-indigo-100 transition-all shadow-sm tracking-tight"
                       data-index="${idx}">
                   </div>
                 </div>
@@ -1807,12 +1807,12 @@
             </div>
 
             <div class="flex items-center gap-2">
-              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl shadow-2xs">
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl shadow-sm">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span>บันทึกอัตโนมัติ Real-time</span>
               </span>
               <button type="button" id="btn-add-teacher-periods-tab"
-                class="btn-press hover-lift-sm px-3.5 py-2 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 text-xs font-bold rounded-xl border border-slate-200/90 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs">
+                class="btn-press hover-lift-sm px-3.5 py-2 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 text-xs font-bold rounded-xl border border-slate-200/90 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm">
                 <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                 <span>เพิ่มคุณครู</span>
               </button>
@@ -1823,7 +1823,7 @@
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-2 bg-slate-50/80 rounded-xl border border-slate-200/70">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-xs font-bold text-slate-500 pl-1 mr-0.5">กรอง:</span>
-              <button type="button" class="teacher-grade-filter-btn px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${teacherFilterGrade === 'ALL' ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}" data-grade="ALL">
+              <button type="button" class="teacher-grade-filter-btn px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${teacherFilterGrade === 'ALL' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}" data-grade="ALL">
                 ทั้งหมด (${activeTeachers.length})
               </button>
               ${(GRADE_BANDS || []).map(b => {
@@ -1831,7 +1831,7 @@
                 const isActive = teacherFilterGrade === b.key;
                 return `
                   <button type="button" 
-                    class="teacher-grade-filter-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border ${b.badgeClass} ${isActive ? 'ring-2 ring-indigo-500/40 shadow-xs scale-105 font-black' : 'opacity-85 hover:opacity-100 shadow-2xs'}" 
+                    class="teacher-grade-filter-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border ${b.badgeClass} ${isActive ? 'ring-2 ring-indigo-500/40 shadow-sm scale-105 font-black' : 'opacity-85 hover:opacity-100 shadow-sm'}" 
                     data-grade="${b.key}">
                     <span class="w-2 h-2 rounded-full ${b.dotClass}"></span>
                     <span>${b.key}</span>
@@ -1844,12 +1844,12 @@
             <div class="relative w-full sm:w-64">
               <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
               <input type="text" id="admin-teacher-search-input" value="${escapeAttr(teacherSearchQuery)}" placeholder="ค้นหาชื่อคุณครู..."
-                class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-500 shadow-2xs">
+                class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-500 shadow-sm">
             </div>
           </div>
 
           <!-- Teachers Table -->
-          <div class="admin-teachers-grade-wrap overflow-x-auto border border-slate-200/80 rounded-2xl bg-white shadow-2xs sheet-scroll">
+          <div class="admin-teachers-grade-wrap overflow-x-auto border border-slate-200/80 rounded-2xl bg-white shadow-sm sheet-scroll">
             <table class="admin-teachers-grade-table w-full text-xs text-left">
               <thead class="bg-slate-100/90 text-slate-700 font-bold border-b border-slate-200/80">
                 <tr>
@@ -1883,12 +1883,12 @@
                       </td>
                       <td class="py-2.5 px-4 font-semibold text-slate-800">
                         <div class="flex items-center gap-2">
-                          <span class="w-6 h-6 rounded-lg ${band.badgeClass} font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
+                          <span class="w-6 h-6 rounded-lg ${band.badgeClass} font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
                             ${origIdx + 1}
                           </span>
-                          <input type="text" value="${teacherName}" 
+                          <input type="text" value="${escapeAttr(teacherName)}" 
                             class="teacher-name-periods-input w-full max-w-sm bg-transparent hover:bg-white/40 focus:bg-white border border-transparent focus:border-indigo-400 rounded-lg px-2 py-1 font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-100 transition-all"
-                            data-index="${origIdx}" data-oldname="${teacherName}">
+                            data-index="${origIdx}" data-oldname="${escapeAttr(teacherName)}">
                         </div>
                       </td>
                       <td class="py-2.5 px-4">
@@ -1897,23 +1897,23 @@
                             const isSelected = grade === b.key;
                             return `
                               <button type="button" 
-                                class="btn-select-grade-band px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${isSelected ? b.badgeClass + ' shadow-2xs ring-2 ring-indigo-500/30 scale-105 font-black' : 'bg-white/80 text-slate-600 hover:bg-white border border-slate-200/60'}"
-                                data-teacher="${teacherName}" data-grade="${b.key}" data-index="${origIdx}">
-                                ${b.key}
+                                class="btn-select-grade-band px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${isSelected ? b.badgeClass + ' shadow-sm ring-2 ring-indigo-500/30 scale-105 font-black' : 'bg-white/80 text-slate-600 hover:bg-white border border-slate-200/60'}"
+                                data-teacher="${escapeAttr(teacherName)}" data-grade="${escapeAttr(b.key)}" data-index="${origIdx}">
+                                ${escapeAttr(b.key)}
                               </button>
                             `;
                           }).join('')}
                         </div>
                       </td>
                       <td class="py-2.5 px-4 text-center">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${band.badgeClass} shadow-2xs">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${band.badgeClass} shadow-sm">
                           <span class="w-2 h-2 rounded-full ${band.dotClass}"></span>
                           <span>${band.label}</span>
                         </span>
                       </td>
                       <td class="text-center py-2.5 px-3">
                         <button type="button" class="btn-delete-teacher-periods text-slate-300 hover:text-rose-600 p-1 cursor-pointer transition-colors"
-                          data-index="${origIdx}" data-name="${teacherName}" title="ลบคุณครูท่านนี้">
+                          data-index="${origIdx}" data-name="${escapeAttr(teacherName)}" title="ลบคุณครูท่านนี้">
                           <i data-lucide="trash" class="w-4 h-4"></i>
                         </button>
                       </td>
@@ -2292,7 +2292,7 @@
     if (!previewBox) return;
 
     if (logoUrl) {
-      previewBox.className = "w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 border-emerald-300/80 bg-white p-2 flex items-center justify-center shrink-0 overflow-hidden shadow-xs transition-all cursor-pointer";
+      previewBox.className = "w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 border-emerald-300/80 bg-white p-2 flex items-center justify-center shrink-0 overflow-hidden shadow-sm transition-all cursor-pointer";
       previewBox.innerHTML = `<img src="${logoUrl}" alt="โลโก้โรงเรียน" class="w-full h-full object-contain p-0.5">`;
 
       if (statusBadge) {
@@ -2325,14 +2325,14 @@
     const s = activeSettings;
 
     container.innerHTML = `
-      <div class="glass-card rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-6 w-full">
+      <div class="glass-card rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-6 w-full">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <h3 class="text-base sm:text-lg font-bold text-slate-800">ข้อมูลสถานศึกษาและผู้บริหาร</h3>
             <p class="text-xs text-slate-500 mt-0.5">ข้อมูลเหล่านี้จะถูกนำไปพิมพ์ลงในหัวเอกสารและช่องลงนามของแบบฟอร์มสอนแทน</p>
           </div>
           <button type="button" 
-            class="btn-save-school-action btn-press hover-lift-sm px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-xs shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer shrink-0">
+            class="btn-save-school-action btn-press hover-lift-sm px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-sm shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer shrink-0">
             <i data-lucide="save" class="w-4 h-4"></i>
             <span>บันทึกข้อมูล</span>
           </button>
@@ -2350,14 +2350,14 @@
             <span class="text-[11px] font-medium text-slate-400">แสดงที่หัวเอกสาร PDF / A4 และเมนูด้านบน</span>
           </div>
 
-          <div class="bg-white/80 border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-2xs hover:border-slate-300 transition-all">
+          <div class="bg-white/80 border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-col gap-4 shadow-sm hover:border-slate-300 transition-all">
             
             <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
               <!-- ด้านซ้าย: กล่องแสดงโลโก้ + รายละเอียด -->
               <div class="flex items-center gap-4 w-full sm:w-auto">
                 <!-- กล่องแสดงโลโก้ (ขนาดใหญ่ขึ้น คมชัด) -->
                 <div id="logo-preview-box" 
-                  class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 ${s.logoUrl ? 'border-emerald-300/80 bg-white shadow-xs' : 'border-dashed border-slate-300 bg-slate-50'} p-2 flex items-center justify-center shrink-0 overflow-hidden transition-all cursor-pointer"
+                  class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-2 ${s.logoUrl ? 'border-emerald-300/80 bg-white shadow-sm' : 'border-dashed border-slate-300 bg-slate-50'} p-2 flex items-center justify-center shrink-0 overflow-hidden transition-all cursor-pointer"
                   title="คลิกเพื่ออัปโหลดหรือเปลี่ยนโลโก้">
                   ${s.logoUrl ? `
                     <img src="${s.logoUrl}" alt="โลโก้โรงเรียน" class="w-full h-full object-contain p-0.5">
@@ -2394,13 +2394,13 @@
                 <input type="file" id="cfg-logo-file-input" accept="image/png, image/jpeg, image/jpg, image/webp, image/svg+xml" class="hidden">
 
                 <button type="button" id="btn-trigger-upload" 
-                  class="btn-press hover-lift-sm px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl border border-indigo-200/80 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs">
+                  class="btn-press hover-lift-sm px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl border border-indigo-200/80 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm">
                   <i data-lucide="upload" class="w-4 h-4"></i>
                   <span id="btn-upload-text">${s.logoUrl ? 'เปลี่ยนโลโก้' : 'อัปโหลดโลโก้'}</span>
                 </button>
 
                 <button type="button" id="btn-remove-logo" 
-                  class="btn-press hover-lift-sm px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl border border-rose-200/80 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs ${s.logoUrl ? '' : 'hidden'}">
+                  class="btn-press hover-lift-sm px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl border border-rose-200/80 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm ${s.logoUrl ? '' : 'hidden'}">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   <span>ลบโลโก้</span>
                 </button>
@@ -2431,25 +2431,25 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div>
             <label class="block font-semibold text-slate-600 mb-1">ชื่อโรงเรียน</label>
-            <input type="text" id="cfg-school-name" value="${s.schoolName || ''}" 
+            <input type="text" id="cfg-school-name" value="${escapeAttr(s.schoolName || '')}" 
               class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 font-medium">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">ตำบล</label>
-            <input type="text" id="cfg-subdistrict" value="${s.subdistrict || ''}" 
+            <input type="text" id="cfg-subdistrict" value="${escapeAttr(s.subdistrict || '')}" 
               class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 font-medium">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">อำเภอ</label>
-            <input type="text" id="cfg-district" value="${s.district || ''}" 
+            <input type="text" id="cfg-district" value="${escapeAttr(s.district || '')}" 
               class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 font-medium">
           </div>
           <div>
             <label class="block font-semibold text-slate-600 mb-1">จังหวัดและรหัสไปรษณีย์</label>
             <div class="grid grid-cols-2 gap-2">
-              <input type="text" id="cfg-province" value="${s.province || ''}" 
+              <input type="text" id="cfg-province" value="${escapeAttr(s.province || '')}" 
                 placeholder="จังหวัด" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 font-medium">
-              <input type="text" id="cfg-postal" value="${s.postalCode || ''}" 
+              <input type="text" id="cfg-postal" value="${escapeAttr(s.postalCode || '')}" 
                 placeholder="รหัสไปรษณีย์" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 font-medium">
             </div>
           </div>
@@ -2461,29 +2461,29 @@
             <div>
               <label class="block font-semibold text-slate-600 mb-1">ยศ/คำนำหน้า และชื่อหัวหน้าฝ่ายวิชาการ</label>
               <div class="grid grid-cols-3 gap-2">
-                <input type="text" id="cfg-academic-rank" value="${s.academicHeadRank || 'ลงชื่อ'}" placeholder="เช่น ลงชื่อ หรือ ว่าที่ร้อยตรี"
+                <input type="text" id="cfg-academic-rank" value="${escapeAttr(s.academicHeadRank || 'ลงชื่อ')}" placeholder="เช่น ลงชื่อ หรือ ว่าที่ร้อยตรี"
                   class="col-span-1 w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white font-medium">
-                <input type="text" id="cfg-academic-head" value="${s.academicHeadName || ''}" placeholder="ชื่อ-นามสกุล หัวหน้าวิชาการ"
+                <input type="text" id="cfg-academic-head" value="${escapeAttr(s.academicHeadName || '')}" placeholder="ชื่อ-นามสกุล หัวหน้าวิชาการ"
                   class="col-span-2 w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white font-medium">
               </div>
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">ตำแหน่งหัวหน้าวิชาการ</label>
-              <input type="text" id="cfg-academic-pos" value="${s.academicHeadPosition || ''}" 
+              <input type="text" id="cfg-academic-pos" value="${escapeAttr(s.academicHeadPosition || '')}" 
                 class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 font-medium">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">ยศ/คำนำหน้า และชื่อผู้อำนวยการ</label>
               <div class="grid grid-cols-3 gap-2">
-                <input type="text" id="cfg-director-rank" value="${s.directorRank || ''}" placeholder="เช่น ว่าที่ร้อยตรี"
+                <input type="text" id="cfg-director-rank" value="${escapeAttr(s.directorRank || '')}" placeholder="เช่น ว่าที่ร้อยตรี"
                   class="col-span-1 w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white font-medium">
-                <input type="text" id="cfg-director-name" value="${s.directorName || ''}" placeholder="ชื่อ-นามสกุล ผอ."
+                <input type="text" id="cfg-director-name" value="${escapeAttr(s.directorName || '')}" placeholder="ชื่อ-นามสกุล ผอ."
                   class="col-span-2 w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white font-medium">
               </div>
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">ตำแหน่งผู้อำนวยการ</label>
-              <input type="text" id="cfg-director-pos" value="${s.directorPosition || ''}" 
+              <input type="text" id="cfg-director-pos" value="${escapeAttr(s.directorPosition || '')}" 
                 class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white font-medium">
             </div>
           </div>
@@ -2494,12 +2494,12 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div>
               <label class="block font-semibold text-slate-600 mb-1">เรื่อง</label>
-              <input type="text" id="cfg-doc-subject" value="${s.docSubject || ''}" 
+              <input type="text" id="cfg-doc-subject" value="${escapeAttr(s.docSubject || '')}" 
                 class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 font-medium">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">เรียน</label>
-              <input type="text" id="cfg-doc-dear" value="${s.docDear || ''}" 
+              <input type="text" id="cfg-doc-dear" value="${escapeAttr(s.docDear || '')}" 
                 class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 font-medium">
             </div>
           </div>
@@ -2508,14 +2508,14 @@
         <div class="border-t border-slate-100 pt-4">
           <h4 class="font-bold text-slate-700 text-sm mb-3">เปลี่ยนรหัสผ่านแอดมิน (PIN Code)</h4>
           <div class="w-48 text-xs">
-            <input type="password" id="cfg-new-pin" maxlength="4" placeholder="รหัสผ่าน 4 หลัก" value="${getStoredPin()}"
+            <input type="password" id="cfg-new-pin" maxlength="4" placeholder="รหัสผ่าน 4 หลัก" value="${escapeAttr(getStoredPin())}"
               class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:bg-white font-mono tracking-widest text-center text-sm font-bold">
           </div>
         </div>
 
         <div class="flex justify-end pt-4 border-t border-slate-100">
           <button type="button" 
-            class="btn-save-school-action btn-press hover-lift-sm px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-xs shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer">
+            class="btn-save-school-action btn-press hover-lift-sm px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-sm shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="save" class="w-4 h-4"></i>
             <span>บันทึกข้อมูลโรงเรียน</span>
           </button>
@@ -2671,7 +2671,7 @@
           setTimeout(() => {
             saveBtns.forEach((b, idx) => {
               b.disabled = false;
-              b.className = "btn-save-school-action btn-press hover-lift-sm px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-xs shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer shrink-0";
+              b.className = "btn-save-school-action btn-press hover-lift-sm px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-sm shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer shrink-0";
               b.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>${idx === 0 ? 'บันทึกข้อมูล' : 'บันทึกข้อมูลโรงเรียน'}</span>`;
             });
             if (window.lucide) window.lucide.createIcons();
@@ -2679,7 +2679,7 @@
         } catch (e) {
           saveBtns.forEach((b, idx) => {
             b.disabled = false;
-            b.className = "btn-save-school-action btn-press hover-lift-sm px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-xs shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer shrink-0";
+            b.className = "btn-save-school-action btn-press hover-lift-sm px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-sm shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer shrink-0";
             b.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>${idx === 0 ? 'บันทึกข้อมูล' : 'บันทึกข้อมูลโรงเรียน'}</span>`;
           });
           if (window.lucide) window.lucide.createIcons();
@@ -2741,7 +2741,7 @@
           b.className = "btn-save-school-action btn-press px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs font-black rounded-xl shadow-md shadow-orange-500/30 ring-2 ring-amber-300 transition-all flex items-center gap-1.5 cursor-pointer animate-pulse shrink-0";
           b.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4 text-white"></i><span>⚠️ ยังไม่ได้บันทึก — กดบันทึกข้อมูล</span>`;
         } else {
-          b.className = "btn-save-school-action btn-press hover-lift-sm px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-xs shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer shrink-0";
+          b.className = "btn-save-school-action btn-press hover-lift-sm px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-sm shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer shrink-0";
           b.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>${idx === 0 ? 'บันทึกข้อมูล' : 'บันทึกข้อมูลโรงเรียน'}</span>`;
         }
       });
@@ -2983,7 +2983,7 @@
       <div class="space-y-6 w-full">
 
         <!-- Section 1: ปฏิทินภาคเรียน & กำหนดวันเปิด-ปิดภาคเรียน (Semester Settings & Header) -->
-        <div class="glass-card rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-5">
+        <div class="glass-card rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -3005,14 +3005,14 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label for="cal-academic-year" class="block text-xs font-bold text-slate-700 mb-1.5">ปีการศึกษา</label>
-              <input type="text" id="cal-academic-year" value="${cal.academicYear || '2569'}" placeholder="เช่น 2569"
-                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all shadow-2xs">
+              <input type="text" id="cal-academic-year" value="${escapeAttr(cal.academicYear || '2569')}" placeholder="เช่น 2569"
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all shadow-sm">
             </div>
 
             <div>
               <label for="cal-term" class="block text-xs font-bold text-slate-700 mb-1.5">ภาคเรียน</label>
               <select id="cal-term"
-                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all shadow-2xs">
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all shadow-sm">
                 <option value="1" ${cal.term === '1' ? 'selected' : ''}>ภาคเรียนที่ 1</option>
                 <option value="2" ${cal.term === '2' ? 'selected' : ''}>ภาคเรียนที่ 2</option>
                 <option value="ฤดูร้อน" ${cal.term === 'ฤดูร้อน' ? 'selected' : ''}>ภาคเรียนฤดูร้อน (Summer)</option>
@@ -3021,14 +3021,14 @@
 
             <div>
               <label for="cal-start-date" class="block text-xs font-bold text-slate-700 mb-1.5">วันเปิดภาคเรียน</label>
-              <input type="date" id="cal-start-date" value="${cal.startDate || '2026-05-16'}"
-                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all shadow-2xs">
+              <input type="date" id="cal-start-date" value="${escapeAttr(cal.startDate || '2026-05-16')}"
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all shadow-sm">
             </div>
 
             <div>
               <label for="cal-end-date" class="block text-xs font-bold text-slate-700 mb-1.5">วันปิดภาคเรียน</label>
-              <input type="date" id="cal-end-date" value="${cal.endDate || '2026-10-10'}"
-                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all shadow-2xs">
+              <input type="date" id="cal-end-date" value="${escapeAttr(cal.endDate || '2026-10-10')}"
+                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all shadow-sm">
             </div>
           </div>
 
@@ -3038,7 +3038,7 @@
               ระบบจะนำช่วงวันเปิด-ปิดภาคเรียน ไปคำนวณวันเรียนจริง (จันทร์-ศุกร์) โดยหักวันหยุดนักขัตฤกษ์และวันหยุดสถานศึกษาออกโดยอัตโนมัติ
             </span>
             <button type="button" id="btn-save-calendar-sub"
-              class="btn-press px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer">
+              class="btn-press px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer">
               <i data-lucide="check" class="w-3.5 h-3.5"></i>
               <span>บันทึกการตั้งค่า</span>
             </button>
@@ -3048,7 +3048,7 @@
         <!-- Section 2: ภาพรวมและสถิติจำนวนวันเรียนในภาคเรียน (Semester Statistics) -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           <!-- Metric 1: ระยะเวลาภาคเรียน -->
-          <div class="glass-card rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex items-center gap-3">
+          <div class="glass-card rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <i data-lucide="calendar" class="w-5 h-5"></i>
             </div>
@@ -3060,7 +3060,7 @@
           </div>
 
           <!-- Metric 2: วันเปิดเรียนจริง (หักวันหยุด) -->
-          <div class="glass-card rounded-2xl p-4 sm:p-5 border border-emerald-200/80 bg-emerald-50/20 shadow-2xs flex items-center gap-3">
+          <div class="glass-card rounded-2xl p-4 sm:p-5 border border-emerald-200/80 bg-emerald-50/20 shadow-sm flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <i data-lucide="check-circle-2" class="w-5 h-5"></i>
             </div>
@@ -3072,7 +3072,7 @@
           </div>
 
           <!-- Metric 3: วันหยุดในภาคเรียน (ตรง จ.-ศ.) -->
-          <div class="glass-card rounded-2xl p-4 sm:p-5 border border-rose-200/80 bg-rose-50/20 shadow-2xs flex items-center gap-3">
+          <div class="glass-card rounded-2xl p-4 sm:p-5 border border-rose-200/80 bg-rose-50/20 shadow-sm flex items-center gap-3">
             <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-rose-500 to-pink-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <i data-lucide="sun" class="w-5 h-5"></i>
             </div>
@@ -3085,7 +3085,7 @@
         </div>
 
         <!-- Section 3: ตารางวันหยุดและงดการเรียนการสอน (Holidays Table) -->
-        <div class="glass-card rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-5">
+        <div class="glass-card rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
               <h4 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
@@ -3114,19 +3114,19 @@
               <div class="sm:col-span-3">
                 <label for="new-hol-date" class="block text-[11px] font-bold text-slate-600 mb-1">วันที่</label>
                 <input type="date" id="new-hol-date" required
-                  class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 shadow-2xs">
+                  class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 shadow-sm">
               </div>
 
               <div class="sm:col-span-5">
                 <label for="new-hol-name" class="block text-[11px] font-bold text-slate-600 mb-1">ชื่อวันหยุด / กิจกรรม</label>
                 <input type="text" id="new-hol-name" required placeholder="เช่น วันเฉลิมพระชนมพรรษาฯ หรือ วันไหว้ครู (งดเรียน)"
-                  class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 shadow-2xs">
+                  class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 shadow-sm">
               </div>
 
               <div class="sm:col-span-2">
                 <label for="new-hol-type" class="block text-[11px] font-bold text-slate-600 mb-1">ประเภท</label>
                 <select id="new-hol-type"
-                  class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 shadow-2xs">
+                  class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 shadow-sm">
                   <option value="วันหยุดราชการ">วันหยุดราชการ</option>
                   <option value="วันหยุดสถานศึกษา">วันหยุดสถานศึกษา</option>
                   <option value="วันกิจกรรมงดสอน">วันกิจกรรมงดสอน</option>
@@ -3136,7 +3136,7 @@
 
               <div class="sm:col-span-2">
                 <button type="submit" id="btn-add-holiday"
-                  class="w-full btn-press px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-xs shadow-emerald-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                  class="w-full btn-press px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-sm shadow-emerald-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
                   <i data-lucide="plus" class="w-4 h-4"></i>
                   <span>เพิ่มวันหยุด</span>
                 </button>
@@ -3145,7 +3145,7 @@
           </form>
 
           <!-- ตารางแสดงรายการวันหยุด -->
-          <div class="admin-holidays-wrap border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-2xs">
+          <div class="admin-holidays-wrap border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm">
             <div class="overflow-x-auto max-h-[420px] sm:max-h-80 overflow-y-auto">
               <table class="admin-holidays-table w-full text-left text-xs border-collapse">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold sticky top-0 z-10">
@@ -3254,12 +3254,12 @@
       try {
         if (btnSubSave) {
           btnSubSave.disabled = true;
-          btnSubSave.className = "btn-press px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5";
+          btnSubSave.className = "btn-press px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5";
           btnSubSave.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>กำลังบันทึก...</span>`;
         }
         if (btnMainSave) {
           btnMainSave.disabled = true;
-          btnMainSave.className = "btn-press px-5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5";
+          btnMainSave.className = "btn-press px-5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5";
           btnMainSave.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>กำลังบันทึก...</span>`;
         }
         if (window.lucide) window.lucide.createIcons();
@@ -3272,11 +3272,11 @@
         }
 
         if (btnSubSave) {
-          btnSubSave.className = "btn-press px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5";
+          btnSubSave.className = "btn-press px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5";
           btnSubSave.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>บันทึกสำเร็จ!</span>`;
         }
         if (btnMainSave) {
-          btnMainSave.className = "btn-press px-5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5";
+          btnMainSave.className = "btn-press px-5 py-2.5 bg-emerald-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5";
           btnMainSave.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>บันทึกสำเร็จ!</span>`;
         }
         if (window.lucide) window.lucide.createIcons();
@@ -3348,7 +3348,7 @@
           btnSubSave.className = "btn-press px-4 py-2 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-700 text-white rounded-xl text-xs font-black transition-all shadow-md shadow-orange-500/30 ring-2 ring-amber-300 animate-pulse flex items-center gap-1.5 cursor-pointer";
           btnSubSave.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4 text-white"></i><span>⚠️ ยังไม่ได้บันทึก — กดบันทึกการตั้งค่า</span>`;
         } else {
-          btnSubSave.className = "btn-press px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer";
+          btnSubSave.className = "btn-press px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer";
           btnSubSave.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i><span>บันทึกการตั้งค่า</span>`;
         }
       }
@@ -3359,7 +3359,7 @@
           btnMainSave.className = "btn-press hover-lift-sm px-5 py-2.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs font-black rounded-xl shadow-md shadow-orange-500/30 ring-2 ring-amber-300 transition-all flex items-center gap-1.5 cursor-pointer animate-pulse";
           btnMainSave.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4 text-white"></i><span>⚠️ ยังไม่ได้บันทึก — กดบันทึกข้อมูลปฏิทิน</span>`;
         } else {
-          btnMainSave.className = "btn-press hover-lift-sm px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-xs shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer";
+          btnMainSave.className = "btn-press hover-lift-sm px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-sm shadow-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer";
           btnMainSave.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>บันทึกข้อมูลปฏิทิน</span>`;
         }
       }
@@ -3369,7 +3369,7 @@
         const curStartInfo = formatHolidayDateDisplay(currentStart);
         const curEndInfo = formatHolidayDateDisplay(currentEnd);
         if (isDirty) {
-          dateRangeBadge.className = "text-xs font-bold text-amber-900 bg-amber-100 px-3 py-1 rounded-full border border-amber-300 inline-flex items-center gap-1.5 shadow-2xs";
+          dateRangeBadge.className = "text-xs font-bold text-amber-900 bg-amber-100 px-3 py-1 rounded-full border border-amber-300 inline-flex items-center gap-1.5 shadow-sm";
           dateRangeBadge.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-600"></i> ${curStartInfo.text} – ${curEndInfo.text} <span class="text-[10px] text-amber-700 font-semibold">(ยังไม่บันทึก)</span>`;
         } else {
           dateRangeBadge.className = "text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200/70 inline-flex items-center gap-1";
@@ -3501,7 +3501,7 @@
       <div class="space-y-6 w-full">
 
         <!-- Header Actions Card -->
-        <div class="glass-card rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="glass-card rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
               <span class="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
@@ -3521,7 +3521,7 @@
               <span>จัดการปฏิทิน & วันหยุด</span>
             </button>
             <button type="button" id="btn-print-load-report"
-              class="btn-press hover-lift-sm px-4 sm:px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-bold rounded-xl shadow-xs shadow-indigo-500/20 transition-all flex items-center gap-1.5 cursor-pointer">
+              class="btn-press hover-lift-sm px-4 sm:px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-bold rounded-xl shadow-sm shadow-indigo-500/20 transition-all flex items-center gap-1.5 cursor-pointer">
               <i data-lucide="printer" class="w-4 h-4"></i>
               <span>พิมพ์รายงานภาระการสอน</span>
             </button>
@@ -3529,7 +3529,7 @@
         </div>
 
         <!-- Semester Summary Info Ribbon -->
-        <div class="glass-card rounded-2xl shadow-xs border border-slate-200/80 p-4 sm:p-5 bg-gradient-to-r from-slate-50 via-indigo-50/30 to-purple-50/30 space-y-3">
+        <div class="glass-card rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 bg-gradient-to-r from-slate-50 via-indigo-50/30 to-purple-50/30 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/60 pb-3">
             <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
               <span class="font-bold text-slate-800">
@@ -3571,7 +3571,7 @@
         </div>
 
         <!-- Teacher Semester Teaching Load Table -->
-        <div class="glass-card rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-4">
+        <div class="glass-card rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
               <h4 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
@@ -3591,7 +3591,7 @@
               <div class="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[130px]">
                 <span class="text-xs font-bold text-slate-500 hidden sm:inline">ช่วงชั้น:</span>
                 <select id="load-filter-grade"
-                  class="w-full sm:w-auto px-2.5 py-2 sm:py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 shadow-2xs">
+                  class="w-full sm:w-auto px-2.5 py-2 sm:py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 shadow-sm">
                   <option value="ALL" ${calendarTeacherGradeFilter === 'ALL' ? 'selected' : ''}>ช่วงชั้นทั้งหมด</option>
                   ${GRADE_BANDS.map(b => `<option value="${b.key}" ${calendarTeacherGradeFilter === b.key ? 'selected' : ''}>${b.key}</option>`).join('')}
                 </select>
@@ -3601,7 +3601,7 @@
               <div class="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-[150px]">
                 <span class="text-xs font-bold text-slate-500 hidden sm:inline">เรียงตาม:</span>
                 <select id="load-sort-load"
-                  class="w-full sm:w-auto px-2.5 py-2 sm:py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 shadow-2xs">
+                  class="w-full sm:w-auto px-2.5 py-2 sm:py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 shadow-sm">
                   <option value="default" ${calendarSortOrder === 'default' ? 'selected' : ''}>ตามลำดับรายชื่อ</option>
                   <option value="desc" ${calendarSortOrder === 'desc' ? 'selected' : ''}>คาบสอนจริงมาก ➔ น้อย</option>
                   <option value="asc" ${calendarSortOrder === 'asc' ? 'selected' : ''}>คาบสอนจริงน้อย ➔ มาก</option>
@@ -3612,13 +3612,13 @@
               <div class="relative w-full sm:w-auto">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input type="text" id="load-search-teacher" value="${escapeAttr(calendarTeacherSearch)}" placeholder="ค้นหาชื่อคุณครู..."
-                  class="pl-8 pr-3 py-2 sm:py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 shadow-2xs w-full sm:w-44">
+                  class="pl-8 pr-3 py-2 sm:py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 shadow-sm w-full sm:w-44">
               </div>
             </div>
           </div>
 
           <!-- Table Container -->
-          <div id="teaching-load-table-wrap" class="border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-2xs">
+          <div id="teaching-load-table-wrap" class="border border-slate-200/90 rounded-2xl overflow-hidden bg-white shadow-sm">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs border-collapse">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold">
@@ -3765,11 +3765,11 @@
       };
 
       const leaveDisplay = t.leavePeriods > 0 
-        ? `<span class="inline-flex items-center justify-center min-w-[34px] px-2 py-0.5 rounded-lg text-xs font-black bg-rose-100 text-rose-700 border border-rose-200 shadow-2xs">-${t.leavePeriods}</span>`
+        ? `<span class="inline-flex items-center justify-center min-w-[34px] px-2 py-0.5 rounded-lg text-xs font-black bg-rose-100 text-rose-700 border border-rose-200 shadow-sm">-${t.leavePeriods}</span>`
         : `<span class="text-xs text-slate-300 font-medium">0</span>`;
 
       const subDisplay = t.subPeriods > 0
-        ? `<span class="inline-flex items-center justify-center min-w-[34px] px-2 py-0.5 rounded-lg text-xs font-black bg-indigo-100 text-indigo-700 border border-indigo-200 shadow-2xs">+${t.subPeriods}</span>`
+        ? `<span class="inline-flex items-center justify-center min-w-[34px] px-2 py-0.5 rounded-lg text-xs font-black bg-indigo-100 text-indigo-700 border border-indigo-200 shadow-sm">+${t.subPeriods}</span>`
         : `<span class="text-xs text-slate-300 font-medium">0</span>`;
 
       const netDiff = t.actualPeriods - t.semesterTotal;
@@ -3842,7 +3842,7 @@
             ${t.weeklyTotal} <span class="text-[10px] font-normal text-indigo-500">คาบ</span>
           </td>
           <td class="py-2.5 px-3 text-center bg-emerald-50/30">
-            <span class="inline-flex items-center justify-center px-3 py-1 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-2xs">
+            <span class="inline-flex items-center justify-center px-3 py-1 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm">
               ${t.semesterTotal.toLocaleString()} <span class="text-[10px] font-normal ml-1">คาบ</span>
             </span>
           </td>
@@ -3930,7 +3930,7 @@
             ${totWeekly} คาบ
           </td>
           <td class="py-3 px-3 text-center bg-emerald-50/40">
-            <span class="inline-flex items-center justify-center px-3 py-1 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-2xs">
+            <span class="inline-flex items-center justify-center px-3 py-1 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm">
               ${totInitial.toLocaleString()} คาบ
             </span>
           </td>

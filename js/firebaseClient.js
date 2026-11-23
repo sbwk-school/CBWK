@@ -202,7 +202,8 @@
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
       } catch (e) {
-        console.warn("Firestore save settings error:", e);
+        console.error("Firestore save settings error:", e);
+        throw new Error("ไม่สามารถบันทึกข้อมูลโรงเรียนลง Firebase ได้: " + (e.message || e));
       }
     }
   }
@@ -239,7 +240,8 @@
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
       } catch (e) {
-        console.warn("Firestore save periods error:", e);
+        console.error("Firestore save periods error:", e);
+        throw new Error("ไม่สามารถบันทึกข้อมูลคาบเรียนลง Firebase ได้: " + (e.message || e));
       }
     }
   }
@@ -296,7 +298,8 @@
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
       } catch (e) {
-        console.warn("Firestore save academic calendar error:", e);
+        console.error("Firestore save academic calendar error:", e);
+        throw new Error("ไม่สามารถบันทึกปฏิทินการศึกษาลง Firebase ได้: " + (e.message || e));
       }
     }
 
@@ -615,7 +618,6 @@
       try {
         const snapshot = await firestoreDb.collection('substitutions')
           .orderBy('createdAt', 'desc')
-          .limit(1000)
           .get();
 
         fetchedFromCloud = true;
@@ -744,7 +746,8 @@
 
         await batch.commit();
       } catch (e) {
-        console.warn("Firestore record substitutions error:", e);
+        console.error("Firestore record substitutions error:", e);
+        throw new Error("ไม่สามารถบันทึกข้อมูลลง Firebase ได้: " + (e.message || e));
       }
     }
 
@@ -774,7 +777,8 @@
       try {
         await firestoreDb.collection('substitutions').doc(id).delete();
       } catch (e) {
-        console.warn("Firestore delete substitution error:", e);
+        console.error("Firestore delete substitution error:", e);
+        throw new Error("ไม่สามารถลบข้อมูลจาก Firebase ได้: " + (e.message || e));
       }
     }
     const current = getLocalSubstitutionsCached();
@@ -797,7 +801,8 @@
         });
         await batch.commit();
       } catch (e) {
-        console.warn("Firestore batch delete substitutions error:", e);
+        console.error("Firestore batch delete substitutions error:", e);
+        throw new Error("ไม่สามารถลบข้อมูลจาก Firebase ได้: " + (e.message || e));
       }
     }
 
@@ -827,7 +832,8 @@
           await batch.commit();
         }
       } catch (e) {
-        console.warn("Firestore delete substitutions for teacher error:", e);
+        console.error("Firestore delete substitutions for teacher error:", e);
+        throw new Error("ไม่สามารถลบข้อมูลจาก Firebase ได้: " + (e.message || e));
       }
     }
 

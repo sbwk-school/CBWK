@@ -11,6 +11,19 @@
   const deleteSubstitutionsBatch = (...args) => getDB().deleteSubstitutionsBatch(...args);
   const { formatThaiDate, getAdminPin, verifyAdminPin, GRADE_BANDS = [], DEFAULT_TEACHER_GRADES = {} } = global.TeachData || {};
 
+  function escapeAttr(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function escapeHtml(val) {
+    return escapeAttr(val);
+  }
+
   let cachedTeachers = [];
   let cachedSubstitutions = [];
   let cachedTeacherGrades = {};
@@ -212,7 +225,7 @@
       <div class="max-w-6xl mx-auto space-y-6">
 
         <!-- Modern Header Card -->
-        <div class="glass-card rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-4">
+        <div class="glass-card rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-4">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h2 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2.5">
@@ -228,16 +241,16 @@
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
               <div class="relative w-full sm:w-60">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input type="text" id="teacher-search-input" value="${searchQuery}" 
+                <input type="text" id="teacher-search-input" value="${escapeAttr(searchQuery)}" 
                   placeholder="ค้นหาชื่อคุณครู..." 
-                  class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200/90 rounded-xl text-xs sm:text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all shadow-2xs">
+                  class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200/90 rounded-xl text-xs sm:text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all shadow-sm">
               </div>
 
               <!-- ตัวกรองช่วงชั้น -->
               <div class="flex items-center gap-1.5 w-full sm:w-auto">
                 <span class="text-xs font-semibold text-slate-500 whitespace-nowrap">ช่วงชั้น:</span>
                 <select id="teacher-grade-filter-select" 
-                  class="w-full sm:w-auto bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 shadow-2xs cursor-pointer">
+                  class="w-full sm:w-auto bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm cursor-pointer">
                   <option value="ALL" ${selectedGradeFilter === 'ALL' ? 'selected' : ''}>ทั้งหมด</option>
                   <option value="อนุบาล" ${selectedGradeFilter === 'อนุบาล' ? 'selected' : ''}>🟠 อนุบาล</option>
                   <option value="ป.1-3" ${selectedGradeFilter === 'ป.1-3' ? 'selected' : ''}>🟢 ป.1-3</option>
@@ -251,7 +264,7 @@
               <div class="flex items-center gap-1.5 w-full sm:w-auto">
                 <span class="text-xs font-semibold text-slate-500 whitespace-nowrap">เรียง:</span>
                 <select id="teacher-sort-select" 
-                  class="w-full sm:w-auto bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 shadow-2xs cursor-pointer">
+                  class="w-full sm:w-auto bg-white border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm cursor-pointer">
                   <option value="subCountDesc" ${sortBy === 'subCountDesc' ? 'selected' : ''}>สอนแทน: มากไปน้อย</option>
                   <option value="subCountAsc" ${sortBy === 'subCountAsc' ? 'selected' : ''}>สอนแทน: น้อยไปมาก</option>
                   <option value="leaveTotalDesc" ${sortBy === 'leaveTotalDesc' ? 'selected' : ''}>วันลารวม: มากไปน้อย</option>
@@ -267,7 +280,7 @@
         </div>
 
         <!-- Table Card (Glass Card) -->
-        <div class="glass-card rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+        <div class="glass-card rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
           <div class="flex justify-end px-4 pt-3 no-print">
             <button id="btn-print-teacher-report" type="button"
               class="btn-press inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
@@ -333,14 +346,14 @@
                         </div>
                       </td>
                       <td class="py-3.5 px-4 text-center">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${badgeColor} shadow-2xs">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${badgeColor} shadow-sm">
                           <i data-lucide="${teacher.subCount > 0 ? 'check-circle-2' : 'clock'}" class="w-3.5 h-3.5"></i>
                           ${teacher.subCount} ครั้ง
                         </span>
                       </td>
                       <td class="py-3.5 px-4 text-center">
-                        <button class="btn-view-history btn-press hover-lift-sm inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 text-xs font-bold rounded-xl border border-slate-200/80 hover:border-indigo-300 transition-all shadow-2xs cursor-pointer"
-                          data-teacher="${teacher.name}">
+                        <button class="btn-view-history btn-press hover-lift-sm inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 text-xs font-bold rounded-xl border border-slate-200/80 hover:border-indigo-300 transition-all shadow-sm cursor-pointer"
+                          data-teacher="${escapeAttr(teacher.name)}">
                           <i data-lucide="eye" class="w-3.5 h-3.5"></i>
                           ดูประวัติ
                         </button>
@@ -356,11 +369,11 @@
       </div>
 
       <!-- Modal: ประวัติของครู (สอนแทน & การลา) -->
-      <div id="teacher-history-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div id="teacher-history-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="glass-card rounded-3xl shadow-2xl border border-slate-200/90 max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
           <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-white/90">
             <div class="flex items-center gap-2.5">
-              <span class="p-2.5 bg-gradient-to-tr from-indigo-500 to-violet-600 text-white rounded-xl shadow-xs shadow-indigo-500/20">
+              <span class="p-2.5 bg-gradient-to-tr from-indigo-500 to-violet-600 text-white rounded-xl shadow-sm shadow-indigo-500/20">
                 <i data-lucide="history" class="w-5 h-5"></i>
               </span>
               <div>
@@ -706,45 +719,52 @@
               requestAdminPinConfirm({
                 detailHtml,
                 onConfirm: async () => {
-                  const targetAbsentTeacher = String(targetRecord.absentTeacher || '').trim();
-                  const targetDate = targetRecord.date;
-                  const targetPeriodId = Number(targetRecord.periodId || 0);
+                  try {
+                    const targetAbsentTeacher = String(targetRecord.absentTeacher || '').trim();
+                    const targetDate = targetRecord.date;
+                    const targetPeriodId = Number(targetRecord.periodId || 0);
 
-                  // ค้นหารายการทั้งหมดของครูที่ลาในวันดังกล่าวเพื่อคงวิชาและคาบอื่นๆ ไว้
-                  const sameTeacherRecords = (cachedSubstitutions || []).filter(r =>
-                    r && r.date === targetDate && String(r.absentTeacher || '').trim() === targetAbsentTeacher
-                  );
+                    // ค้นหารายการทั้งหมดของครูที่ลาในวันดังกล่าวเพื่อคงวิชาและคาบอื่นๆ ไว้
+                    const sameTeacherRecords = (cachedSubstitutions || []).filter(r =>
+                      r && r.date === targetDate && String(r.absentTeacher || '').trim() === targetAbsentTeacher
+                    );
 
-                  let updatedTeacherRecords = [];
-                  if (sameTeacherRecords.length > 0) {
-                    updatedTeacherRecords = sameTeacherRecords.map(r => {
-                      if (r.id === targetRecord.id || (Number(r.periodId) === targetPeriodId && r.date === targetDate && String(r.absentTeacher || '').trim() === targetAbsentTeacher)) {
-                        return {
-                          ...r,
-                          substituteTeacher: '' // ปลดชื่อครูสอนแทนออก ให้กลับเป็นว่าง (--เลือกครูสอนแทน--) โดยคงวิชาและข้อมูลคาบไว้
-                        };
-                      }
-                      return r;
-                    });
-                  } else {
-                    updatedTeacherRecords = [{
-                      ...targetRecord,
-                      substituteTeacher: ''
-                    }];
-                  }
+                    let updatedTeacherRecords = [];
+                    if (sameTeacherRecords.length > 0) {
+                      updatedTeacherRecords = sameTeacherRecords.map(r => {
+                        if (r.id === targetRecord.id || (Number(r.periodId) === targetPeriodId && r.date === targetDate && String(r.absentTeacher || '').trim() === targetAbsentTeacher)) {
+                          return {
+                            ...r,
+                            substituteTeacher: '' // ปลดชื่อครูสอนแทนออก ให้กลับเป็นว่าง (--เลือกครูสอนแทน--) โดยคงวิชาและข้อมูลคาบไว้
+                          };
+                        }
+                        return r;
+                      });
+                    } else {
+                      updatedTeacherRecords = [{
+                        ...targetRecord,
+                        substituteTeacher: ''
+                      }];
+                    }
 
-                  if (typeof recordSubstitutions === 'function') {
-                    cachedSubstitutions = await recordSubstitutions(updatedTeacherRecords);
-                  } else if (typeof deleteSubstitution === 'function') {
-                    cachedSubstitutions = await deleteSubstitution(id);
-                  }
+                    if (typeof recordSubstitutions === 'function') {
+                      cachedSubstitutions = await recordSubstitutions(updatedTeacherRecords);
+                    } else if (typeof deleteSubstitution === 'function') {
+                      cachedSubstitutions = await deleteSubstitution(id);
+                    }
 
-                  renderTeacherStatsUI();
-                  const updatedStatsMap = calculateTeacherStats();
-                  openTeacherHistoryModal(teacherName, updatedStatsMap[teacherName] || createEmptyTeacherStat(teacherName));
+                    renderTeacherStatsUI();
+                    const updatedStatsMap = calculateTeacherStats();
+                    openTeacherHistoryModal(teacherName, updatedStatsMap[teacherName] || createEmptyTeacherStat(teacherName));
 
-                  if (global.TeachApp && global.TeachApp.showToast) {
-                    global.TeachApp.showToast(`ยกเลิกการสอนแทนคาบ ${targetPeriodId} เรียบร้อย (เปลี่ยนสถานะเป็นเลือกครูสอนแทน)`, "success");
+                    if (global.TeachApp && global.TeachApp.showToast) {
+                      global.TeachApp.showToast(`ยกเลิกการสอนแทนคาบ ${targetPeriodId} เรียบร้อย (เปลี่ยนสถานะเป็นเลือกครูสอนแทน)`, "success");
+                    }
+                  } catch (err) {
+                    console.error("Cancel substitution error:", err);
+                    if (global.TeachApp && global.TeachApp.showToast) {
+                      global.TeachApp.showToast("เกิดข้อผิดพลาดในการยกเลิก: " + (err.message || err), "error");
+                    }
                   }
                 }
               });
@@ -792,7 +812,7 @@
                       <div class="text-[11px] font-semibold text-slate-500">คาบที่ได้รับการสอนแทน:</div>
                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         ${event.periods.map(p => `
-                          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-xs shadow-2xs">
+                          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-xs shadow-sm">
                             <div class="font-bold text-slate-700 flex items-center justify-between">
                               <span class="text-indigo-700">คาบ ${p.periodId} (${p.periodTime || ''})</span>
                               <span class="text-[11px] text-slate-500 font-normal">${p.room || ''}</span>
@@ -841,18 +861,25 @@
               requestAdminPinConfirm({
                 detailHtml,
                 onConfirm: async () => {
-                  if (deleteSubstitutionsBatch) {
-                    cachedSubstitutions = await deleteSubstitutionsBatch(ids);
-                  } else {
-                    for (const id of ids) {
-                      cachedSubstitutions = await deleteSubstitution(id);
+                  try {
+                    if (deleteSubstitutionsBatch) {
+                      cachedSubstitutions = await deleteSubstitutionsBatch(ids);
+                    } else {
+                      for (const id of ids) {
+                        cachedSubstitutions = await deleteSubstitution(id);
+                      }
                     }
-                  }
-                  renderTeacherStatsUI();
-                  const updatedStatsMap = calculateTeacherStats();
-                  openTeacherHistoryModal(teacherName, updatedStatsMap[teacherName] || createEmptyTeacherStat(teacherName));
-                  if (global.TeachApp && global.TeachApp.showToast) {
-                    global.TeachApp.showToast("ลบประวัติการลาเรียบร้อยแล้ว", "success");
+                    renderTeacherStatsUI();
+                    const updatedStatsMap = calculateTeacherStats();
+                    openTeacherHistoryModal(teacherName, updatedStatsMap[teacherName] || createEmptyTeacherStat(teacherName));
+                    if (global.TeachApp && global.TeachApp.showToast) {
+                      global.TeachApp.showToast("ลบประวัติการลาเรียบร้อยแล้ว", "success");
+                    }
+                  } catch (err) {
+                    console.error("Delete leave history error:", err);
+                    if (global.TeachApp && global.TeachApp.showToast) {
+                      global.TeachApp.showToast("เกิดข้อผิดพลาดในการลบประวัติ: " + (err.message || err), "error");
+                    }
                   }
                 }
               });

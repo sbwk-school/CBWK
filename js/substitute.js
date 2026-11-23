@@ -19,11 +19,11 @@
       { key: "ม.4-6", label: "ม.4-6 (ม่วงพาสเทล)", colorName: "ม่วง", color: "purple", cellBg: "bg-purple-50", rowHover: "hover:bg-purple-100/80", badgeClass: "bg-purple-200/90 text-purple-950 border-purple-300", borderClass: "border-l-purple-500", dotClass: "bg-purple-500", textClass: "text-purple-950" }
     ],
     THAI_DAY_CONFIG = {
-      "จันทร์": { name: "วันจันทร์", colorName: "เหลือง", activeClass: "bg-amber-200 text-amber-950 border-amber-400 shadow-xs ring-2 ring-amber-400/50 font-black", inactiveClass: "bg-amber-50/80 text-amber-900 border-amber-200/80 hover:bg-amber-100 hover:border-amber-300", dotClass: "bg-amber-500", badgeClass: "bg-amber-100 text-amber-900 border-amber-300" },
-      "อังคาร": { name: "วันอังคาร", colorName: "ชมพู", activeClass: "bg-pink-200 text-pink-950 border-pink-400 shadow-xs ring-2 ring-pink-400/50 font-black", inactiveClass: "bg-pink-50/80 text-pink-900 border-pink-200/80 hover:bg-pink-100 hover:border-pink-300", dotClass: "bg-pink-500", badgeClass: "bg-pink-100 text-pink-900 border-pink-300" },
-      "พุธ": { name: "วันพุธ", colorName: "เขียว", activeClass: "bg-emerald-200 text-emerald-950 border-emerald-400 shadow-xs ring-2 ring-emerald-400/50 font-black", inactiveClass: "bg-emerald-50/80 text-emerald-900 border-emerald-200/80 hover:bg-emerald-100 hover:border-emerald-300", dotClass: "bg-emerald-500", badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-300" },
-      "พฤหัสบดี": { name: "วันพฤหัสบดี", colorName: "ส้ม", activeClass: "bg-orange-200 text-orange-950 border-orange-400 shadow-xs ring-2 ring-orange-400/50 font-black", inactiveClass: "bg-orange-50/80 text-orange-900 border-orange-200/80 hover:bg-orange-100 hover:border-orange-300", dotClass: "bg-orange-500", badgeClass: "bg-orange-100 text-orange-900 border-orange-300" },
-      "ศุกร์": { name: "วันศุกร์", colorName: "ฟ้า", activeClass: "bg-sky-200 text-sky-950 border-sky-400 shadow-xs ring-2 ring-sky-400/50 font-black", inactiveClass: "bg-sky-50/80 text-sky-900 border-sky-200/80 hover:bg-sky-100 hover:border-sky-300", dotClass: "bg-sky-500", badgeClass: "bg-sky-100 text-sky-900 border-sky-300" }
+      "จันทร์": { name: "วันจันทร์", colorName: "เหลือง", activeClass: "bg-amber-200 text-amber-950 border-amber-400 shadow-sm ring-2 ring-amber-400/50 font-black", inactiveClass: "bg-amber-50/80 text-amber-900 border-amber-200/80 hover:bg-amber-100 hover:border-amber-300", dotClass: "bg-amber-500", badgeClass: "bg-amber-100 text-amber-900 border-amber-300" },
+      "อังคาร": { name: "วันอังคาร", colorName: "ชมพู", activeClass: "bg-pink-200 text-pink-950 border-pink-400 shadow-sm ring-2 ring-pink-400/50 font-black", inactiveClass: "bg-pink-50/80 text-pink-900 border-pink-200/80 hover:bg-pink-100 hover:border-pink-300", dotClass: "bg-pink-500", badgeClass: "bg-pink-100 text-pink-900 border-pink-300" },
+      "พุธ": { name: "วันพุธ", colorName: "เขียว", activeClass: "bg-emerald-200 text-emerald-950 border-emerald-400 shadow-sm ring-2 ring-emerald-400/50 font-black", inactiveClass: "bg-emerald-50/80 text-emerald-900 border-emerald-200/80 hover:bg-emerald-100 hover:border-emerald-300", dotClass: "bg-emerald-500", badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-300" },
+      "พฤหัสบดี": { name: "วันพฤหัสบดี", colorName: "ส้ม", activeClass: "bg-orange-200 text-orange-950 border-orange-400 shadow-sm ring-2 ring-orange-400/50 font-black", inactiveClass: "bg-orange-50/80 text-orange-900 border-orange-200/80 hover:bg-orange-100 hover:border-orange-300", dotClass: "bg-orange-500", badgeClass: "bg-orange-100 text-orange-900 border-orange-300" },
+      "ศุกร์": { name: "วันศุกร์", colorName: "ฟ้า", activeClass: "bg-sky-200 text-sky-950 border-sky-400 shadow-sm ring-2 ring-sky-400/50 font-black", inactiveClass: "bg-sky-50/80 text-sky-900 border-sky-200/80 hover:bg-sky-100 hover:border-sky-300", dotClass: "bg-sky-500", badgeClass: "bg-sky-100 text-sky-900 border-sky-300" }
     }
   } = (global.TeachData || {});
 
@@ -252,7 +252,7 @@
     }
     toast.style.display = 'flex';
     toast.style.pointerEvents = 'auto';
-    toast.className = 'fixed bottom-6 right-6 z-50 bg-white/95 text-slate-800 border border-slate-200 px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transform transition-all duration-300 translate-y-0 opacity-100 backdrop-blur-xs';
+    toast.className = 'fixed bottom-6 right-6 z-50 bg-white/95 text-slate-800 border border-slate-200 px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transform transition-all duration-300 translate-y-0 opacity-100 backdrop-blur-sm';
     toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-500"></i><span>${message}</span>`;
     if (window.lucide) window.lucide.createIcons();
     setTimeout(() => {
@@ -282,6 +282,12 @@
         const item = map[r.absentTeacher];
         item.leaveType = r.leaveType || item.leaveType;
         if (r.periodId && r.periodId > 0) {
+          const cleanSubj = (r.subject || "").trim();
+          const cleanRoom = (r.room || "").trim();
+          const cleanSub = (r.substituteTeacher || "").trim();
+          const hasContent = (cleanSubj && cleanSubj !== '-') || cleanRoom || cleanSub || Boolean(r.isSelf);
+          if (!hasContent) return; // ข้ามเรคคอร์ดว่างเปล่า (Phantom empty period)
+
           if (!item.periods[r.periodId]) {
             item.periods[r.periodId] = {
               periodId: r.periodId,
@@ -314,6 +320,12 @@
       item.leaveType = records[0].leaveType || item.leaveType;
       records.forEach(r => {
         if (r.periodId && r.periodId > 0) {
+          const cleanSubj = (r.subject || "").trim();
+          const cleanRoom = (r.room || "").trim();
+          const cleanSub = (r.substituteTeacher || "").trim();
+          const hasContent = (cleanSubj && cleanSubj !== '-') || cleanRoom || cleanSub || Boolean(r.isSelf);
+          if (!hasContent) return; // ข้ามเรคคอร์ดว่างเปล่า (Phantom empty period)
+
           if (!item.periods[r.periodId]) {
             item.periods[r.periodId] = {
               periodId: r.periodId,
@@ -345,7 +357,7 @@
     item.isSaved = false;
     const btn = document.querySelector(`.btn-save-single[data-index="${index}"]`);
     if (btn) {
-      btn.className = "btn-save-single btn-press inline-flex items-center gap-1.5 px-3.5 py-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-lg text-xs font-bold transition-all shadow-xs shadow-amber-500/25 cursor-pointer animate-subtle-pulse";
+      btn.className = "btn-save-single btn-press inline-flex items-center gap-1.5 px-3.5 py-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-lg text-xs font-bold transition-all shadow-sm shadow-amber-500/25 cursor-pointer animate-subtle-pulse";
       btn.innerHTML = `<i data-lucide="save" class="w-3.5 h-3.5"></i><span>บันทึก</span>`;
       btn.title = "ยังไม่ได้บันทึก คลิกเพื่อบันทึกข้อมูลครูท่านนี้";
       if (window.lucide) window.lucide.createIcons();
@@ -432,7 +444,7 @@
         <div class="max-w-5xl mx-auto space-y-6 pb-16">
           
           <!-- Card ส่วนหัวและเลือกวัน (Glass Card) -->
-          <div class="glass-card rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6">
+          <div class="glass-card rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
               <div>
                 <h2 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2.5">
@@ -456,7 +468,7 @@
                 </div>
 
                 <button type="button" id="btn-view-day-timetable" 
-                  class="btn-press hover-lift-sm px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 border shadow-2xs cursor-pointer transition-all ${dayConfig.badgeClass}"
+                  class="btn-press hover-lift-sm px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 border shadow-sm cursor-pointer transition-all ${dayConfig.badgeClass}"
                   title="คลิกเพื่อเรียกดูตารางสอนวัน${dateInfo.dayOfWeek} (สำหรับพิจารณาจัดสอนแทน)">
                   <span class="w-2.5 h-2.5 rounded-full ${dayConfig.dotClass}"></span>
                   <span>วัน${dateInfo.dayOfWeek}</span>
@@ -724,16 +736,7 @@
   }
 
   function clearAbsentTeachersFromSubstituteAssignments() {
-    const absentNamesSet = new Set(absentTeachersList.map(it => it && it.teacherName).filter(Boolean));
-    absentTeachersList.forEach(item => {
-      if (!item || !item.periods) return;
-      Object.values(item.periods).forEach(p => {
-        if (p && p.substituteTeacher && absentNamesSet.has(p.substituteTeacher)) {
-          p.substituteTeacher = "";
-          item.isSaved = false;
-        }
-      });
-    });
+    // ไม่เคลียร์ชื่อครูสอนแทนออก เพื่อให้ครูที่ลาสามารถถูกเลือกสอนแทนได้เสมอ
   }
 
   function addAbsentTeacher() {
@@ -792,15 +795,19 @@
           const rawClass = teacherSchedule[pIdx] || "";
           if (rawClass && String(rawClass).trim()) {
             const parsed = parseSubjectAndRoom ? parseSubjectAndRoom(rawClass) : { subject: rawClass, room: "" };
-            refreshedPeriods[period.id] = {
-              periodId: period.id,
-              periodName: period.name || `คาบ ${period.id}`,
-              periodTime: period.time || "",
-              subject: parsed.subject || "",
-              room: parsed.room || "",
-              substituteTeacher: (previousPeriods[period.id] && previousPeriods[period.id].substituteTeacher) || "",
-              isSelf: Boolean(previousPeriods[period.id] && previousPeriods[period.id].isSelf)
-            };
+            const cleanSubj = (parsed.subject || "").trim();
+            const cleanRoom = (parsed.room || "").trim();
+            if ((cleanSubj && cleanSubj !== "-") || cleanRoom) {
+              refreshedPeriods[period.id] = {
+                periodId: period.id,
+                periodName: period.name || `คาบ ${period.id}`,
+                periodTime: period.time || "",
+                subject: parsed.subject || "",
+                room: parsed.room || "",
+                substituteTeacher: (previousPeriods[period.id] && previousPeriods[period.id].substituteTeacher) || "",
+                isSelf: Boolean(previousPeriods[period.id] && previousPeriods[period.id].isSelf)
+              };
+            }
           }
         }
       });
@@ -833,22 +840,34 @@
     const gradesMap = cachedTeacherGrades || {};
 
     const cardsHtml = absentTeachersList.map((item, index) => {
-      const itemPeriods = (item && item.periods) || {};
+      const rawPeriods = (item && item.periods) || {};
+      const validPeriods = {};
+      Object.entries(rawPeriods).forEach(([pid, p]) => {
+        if (!p) return;
+        const cleanSubj = (p.subject || "").trim();
+        const cleanRoom = (p.room || "").trim();
+        const cleanSub = (p.substituteTeacher || "").trim();
+        const hasContent = (cleanSubj && cleanSubj !== '-') || cleanRoom || cleanSub || Boolean(p.isSelf);
+        if (hasContent) {
+          validPeriods[pid] = p;
+        }
+      });
+      const itemPeriods = validPeriods;
       const hasPeriods = Object.keys(itemPeriods).length > 0;
 
       return `
-        <div class="absent-teacher-card glass-card hover-lift border ${item.isSaved ? 'border-emerald-300/80 ring-1 ring-emerald-400/20' : 'border-slate-200/80'} rounded-2xl shadow-xs overflow-hidden transition-all">
+        <div class="absent-teacher-card glass-card hover-lift border ${item.isSaved ? 'border-emerald-300/80 ring-1 ring-emerald-400/20' : 'border-slate-200/80'} rounded-2xl shadow-sm overflow-hidden transition-all">
           
           <!-- Compact Top Bar -->
           <div class="absent-card-topbar ${item.isSaved ? 'bg-emerald-50/50' : 'bg-slate-50/90'} px-3 sm:px-3.5 py-2.5 border-b ${item.isSaved ? 'border-emerald-200/80' : 'border-slate-200/80'} flex flex-wrap items-center justify-between gap-2 sm:gap-2.5">
             
             <!-- Left: ครูที่ลา & ปุ่มบันทึกสถานะ -->
             <div class="absent-card-topbar-left flex items-center gap-1.5 sm:gap-2 flex-nowrap w-full sm:w-auto">
-              <span class="w-6 h-6 flex items-center justify-center ${item.isSaved ? 'bg-gradient-to-tr from-emerald-500 to-emerald-600 shadow-xs shadow-emerald-500/25' : 'bg-gradient-to-tr from-indigo-500 to-blue-600 shadow-xs shadow-indigo-500/25'} text-white rounded-lg text-xs font-bold shrink-0">
+              <span class="w-6 h-6 flex items-center justify-center ${item.isSaved ? 'bg-gradient-to-tr from-emerald-500 to-emerald-600 shadow-sm shadow-emerald-500/25' : 'bg-gradient-to-tr from-indigo-500 to-blue-600 shadow-sm shadow-indigo-500/25'} text-white rounded-lg text-xs font-bold shrink-0">
                 ${index + 1}
               </span>
               <span class="text-xs font-bold text-slate-600 whitespace-nowrap hidden xs:inline sm:inline">ครูที่ลา:</span>
-              <select class="absent-teacher-select bg-white border border-slate-300/90 rounded-xl px-2 sm:px-2.5 py-1 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500 shadow-2xs flex-1 min-w-0 sm:flex-initial sm:w-56 cursor-pointer"
+              <select class="absent-teacher-select bg-white border border-slate-300/90 rounded-xl px-2 sm:px-2.5 py-1 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm flex-1 min-w-0 sm:flex-initial sm:w-56 cursor-pointer"
                 data-index="${index}">
                 ${teacherList.map(t => {
                   const g = gradesMap[t] ? ` [${gradesMap[t]}]` : '';
@@ -859,13 +878,13 @@
 
               <!-- ปุ่มบันทึกหลังชื่อครู (สีเขียวเมื่อบันทึกแล้ว / สีส้มเมื่อยังไม่บันทึก) -->
               ${item.isSaved ? `
-                <button class="btn-save-single btn-press inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300/90 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                <button class="btn-save-single btn-press inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300/90 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
                   data-index="${index}" title="บันทึกข้อมูลเรียบร้อยแล้ว (คลิกเพื่อบันทึกซ้ำ)">
                   <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
                   <span>บันทึกแล้ว</span>
                 </button>
               ` : `
-                <button class="btn-save-single btn-press inline-flex items-center gap-1.5 px-3.5 py-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs shadow-amber-500/25 cursor-pointer animate-subtle-pulse"
+                <button class="btn-save-single btn-press inline-flex items-center gap-1.5 px-3.5 py-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl text-xs font-bold transition-all shadow-sm shadow-amber-500/25 cursor-pointer animate-subtle-pulse"
                   data-index="${index}" title="ยังไม่ได้บันทึก คลิกเพื่อบันทึกข้อมูลครูท่านนี้">
                   <i data-lucide="save" class="w-3.5 h-3.5"></i>
                   <span>บันทึก</span>
@@ -878,7 +897,7 @@
               <!-- Leave Type Segmented Control -->
               <div class="inline-flex bg-slate-200/60 p-0.5 rounded-xl text-xs font-semibold">
                 ${['ไปราชการ', 'ลากิจ', 'ลาป่วย'].map(type => `
-                  <label class="px-2.5 py-1 rounded-lg text-xs cursor-pointer transition-all ${item.leaveType === type ? 'bg-white text-indigo-700 shadow-2xs font-bold' : 'text-slate-600 hover:text-slate-900'}">
+                  <label class="px-2.5 py-1 rounded-lg text-xs cursor-pointer transition-all ${item.leaveType === type ? 'bg-white text-indigo-700 shadow-sm font-bold' : 'text-slate-600 hover:text-slate-900'}">
                     <input type="radio" name="leave-type-${index}" value="${type}" 
                       ${item.leaveType === type ? 'checked' : ''} 
                       class="leave-type-radio hidden" data-index="${index}">
@@ -895,7 +914,7 @@
                   return `<span class="text-xs px-2.5 py-1 rounded-lg font-bold shrink-0 bg-slate-100 text-slate-500 border border-slate-200/80">ไม่มีคาบสอน</span>`;
                 }
                 if (selfP > 0) {
-                  return `<span class="text-xs px-2.5 py-1 rounded-lg font-bold shrink-0 bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs">มีสอน ${totalP} คาบ (ลา ${leaveP} • สอนเอง ${selfP})</span>`;
+                  return `<span class="text-xs px-2.5 py-1 rounded-lg font-bold shrink-0 bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-sm">มีสอน ${totalP} คาบ (ลา ${leaveP} • สอนเอง ${selfP})</span>`;
                 }
                 return `<span class="text-xs px-2.5 py-1 rounded-lg font-bold shrink-0 ${item.isSaved ? 'bg-emerald-100 text-emerald-800 border border-emerald-200/80' : 'bg-indigo-50 text-indigo-700 border border-indigo-200/80'}">มีสอน ${totalP} คาบ</span>`;
               })()}
@@ -924,28 +943,31 @@
                   const availableTeachers = getAvailableTeachersForPeriod(dayName, period.periodId, item.teacherName);
                   const isSelf = Boolean(period.isSelf);
                   const isAssigned = !isSelf && Boolean(period.substituteTeacher && period.substituteTeacher.trim());
-                  const freeCount = availableTeachers.filter(t => t.isFree).length;
+                  const normalFreeTeachers = availableTeachers.filter(t => !t.isAbsentToday && t.isFree);
+                  const normalBusyTeachers = availableTeachers.filter(t => !t.isAbsentToday && !t.isFree);
+                  const absentTeachers = availableTeachers.filter(t => t.isAbsentToday);
+                  const freeCount = normalFreeTeachers.length;
 
                   let cardBorderClass = 'border-slate-200/80 bg-white/80 hover-lift-sm hover:border-slate-300';
                   let headerBorderClass = 'border-slate-200/70';
                   let periodBadgeClass = 'bg-slate-800 text-white';
                   let timeClass = 'text-slate-400 font-medium';
-                  let selfBtnClass = 'bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 hover:border-emerald-300 shadow-2xs';
+                  let selfBtnClass = 'bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-200 hover:border-emerald-300 shadow-sm';
                   let freeBadgeClass = 'text-emerald-600 bg-emerald-50 border border-emerald-200/50';
 
                   if (isSelf) {
-                    cardBorderClass = 'border-emerald-400 bg-emerald-50/70 ring-2 ring-emerald-400/40 shadow-xs';
+                    cardBorderClass = 'border-emerald-400 bg-emerald-50/70 ring-2 ring-emerald-400/40 shadow-sm';
                     headerBorderClass = 'border-emerald-200/80';
                     periodBadgeClass = 'bg-emerald-600 text-white';
                     timeClass = 'text-emerald-800 font-semibold';
-                    selfBtnClass = 'bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 shadow-2xs font-black';
+                    selfBtnClass = 'bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 shadow-sm font-black';
                     freeBadgeClass = 'text-emerald-700 bg-emerald-100/70 border border-emerald-300/50';
                   } else if (isAssigned) {
-                    cardBorderClass = 'border-amber-400 bg-amber-50/70 ring-2 ring-amber-300/50 shadow-xs';
+                    cardBorderClass = 'border-amber-400 bg-amber-50/70 ring-2 ring-amber-300/50 shadow-sm';
                     headerBorderClass = 'border-amber-200/80';
                     periodBadgeClass = 'bg-gradient-to-r from-amber-500 to-orange-500 text-white';
                     timeClass = 'text-amber-900/80 font-medium';
-                    selfBtnClass = 'bg-white hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-300 hover:border-emerald-300 shadow-2xs';
+                    selfBtnClass = 'bg-white hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-slate-300 hover:border-emerald-300 shadow-sm';
                     freeBadgeClass = 'text-amber-800 bg-amber-100/80 border border-amber-300/70';
                   }
 
@@ -955,7 +977,7 @@
                       <!-- Row 1: คาบ & เวลา + (สอนเอง) + จำนวนครูว่าง -->
                       <div class="flex items-center justify-between text-xs pb-1 border-b ${headerBorderClass}">
                         <div class="flex items-center gap-1.5 min-w-0">
-                          <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold ${periodBadgeClass} shadow-2xs shrink-0">
+                          <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold ${periodBadgeClass} shadow-sm shrink-0">
                             ${period.periodName}
                           </span>
                           <span class="text-[10px] ${timeClass} truncate">${period.periodTime}</span>
@@ -986,16 +1008,16 @@
                       <!-- Row 3: เลือกครูสอนแทน -->
                       <div>
                         ${isSelf ? `
-                          <select disabled class="substitute-select w-full bg-emerald-100/70 border border-emerald-300 text-emerald-800 font-bold rounded-lg px-2 py-1 text-xs outline-none cursor-not-allowed opacity-90 shadow-2xs"
+                          <select disabled class="substitute-select w-full bg-emerald-100/70 border border-emerald-300 text-emerald-800 font-bold rounded-lg px-2 py-1 text-xs outline-none cursor-not-allowed opacity-90 shadow-sm"
                             data-index="${index}" data-period="${period.periodId}" title="คาบนี้ตั้งค่าเป็น 'สอนเอง' เรียบร้อยแล้ว (ไม่สามารถเลือกครูสอนแทนได้จนกว่าจะกดปุ่มสอนเองออก)">
                             <option value="" selected>-- สอนเอง (ไม่จัดสอนแทน) --</option>
                           </select>
                         ` : `
-                          <select class="substitute-select w-full ${isAssigned ? 'bg-amber-100/80 border-amber-400 text-amber-950 font-bold focus:ring-amber-500' : 'bg-slate-50/70 hover:bg-white border-slate-300/90 text-slate-800 font-medium focus:ring-indigo-500'} border rounded-lg px-2 py-1 text-xs outline-none focus:ring-2 cursor-pointer shadow-2xs transition-all"
+                          <select class="substitute-select w-full ${isAssigned ? 'bg-amber-100/80 border-amber-400 text-amber-950 font-bold focus:ring-amber-500' : 'bg-slate-50/70 hover:bg-white border-slate-300/90 text-slate-800 font-medium focus:ring-indigo-500'} border rounded-lg px-2 py-1 text-xs outline-none focus:ring-2 cursor-pointer shadow-sm transition-all"
                             data-index="${index}" data-period="${period.periodId}">
                             <option value="">-- เลือกครูสอนแทน --</option>
-                            <optgroup label="ครูที่ว่างในคาบนี้ (ว่าง ${freeCount} ท่าน)">
-                              ${availableTeachers.filter(t => t.isFree).map(t => {
+                            <optgroup label="ครูที่ว่างในคาบนี้ (ว่าง ${normalFreeTeachers.length} ท่าน)">
+                              ${normalFreeTeachers.map(t => {
                                 const gradeName = (gradesMap && gradesMap[t.name]) || t.grade || '';
                                 const g = gradeName ? ` [${gradeName}]` : '';
                                 return `
@@ -1006,7 +1028,7 @@
                               }).join('')}
                             </optgroup>
                             <optgroup label="ครูที่มีคาบสอนอื่น">
-                              ${availableTeachers.filter(t => !t.isFree).map(t => {
+                              ${normalBusyTeachers.map(t => {
                                 const gradeName = (gradesMap && gradesMap[t.name]) || t.grade || '';
                                 const g = gradeName ? ` [${gradeName}]` : '';
                                 return `
@@ -1016,6 +1038,26 @@
                                 `;
                               }).join('')}
                             </optgroup>
+                            ${absentTeachers.length > 0 ? `
+                              <optgroup label="ครูที่ลาในวันนี้ (กรณีกลับมาทัน / ช่วยสอนได้)">
+                                ${absentTeachers.map(t => {
+                                  const gradeName = (gradesMap && gradesMap[t.name]) || t.grade || '';
+                                  const g = gradeName ? ` [${gradeName}]` : '';
+                                  const icon = t.isFree ? '🚗' : '⚠️🚗';
+                                  let statusText;
+                                  if (t.isSelfCard) {
+                                    statusText = `กลับมาสอนคาบตัวเอง - ${t.leaveType}`;
+                                  } else {
+                                    statusText = t.isFree ? `ว่างในคาบนี้ - ${t.leaveType}` : `${t.busyWith} - ${t.leaveType}`;
+                                  }
+                                  return `
+                                    <option value="${t.name}" ${period.substituteTeacher === t.name ? 'selected' : ''}>
+                                      ${icon} ${t.name}${g} (${statusText})
+                                    </option>
+                                  `;
+                                }).join('')}
+                              </optgroup>
+                            ` : ''}
                           </select>
                         `}
                       </div>
@@ -1034,7 +1076,7 @@
     const inlineAddHtml = `
       <div class="pt-1">
         <button id="btn-add-teacher-inline"
-          class="btn-press hover-lift-sm w-full py-3.5 px-4 bg-white/70 hover:bg-indigo-50/70 border-2 border-dashed border-slate-300/80 hover:border-indigo-400 text-slate-600 hover:text-indigo-700 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
+          class="btn-press hover-lift-sm w-full py-3.5 px-4 bg-white/70 hover:bg-indigo-50/70 border-2 border-dashed border-slate-300/80 hover:border-indigo-400 text-slate-600 hover:text-indigo-700 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm">
           <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-500"></i>
           <span>เพิ่มครู</span>
         </button>
@@ -1098,9 +1140,11 @@
 
         const dateStr = toLocalISODate(currentDate);
         const thaiDateStr = formatThaiDate(currentDate).fullText;
+        const hasReplacedRecords = Boolean(item.replacedTeacherNames && item.replacedTeacherNames.length > 0);
         const hasSavedRecords = (cachedSubstitutions || []).some(
           r => r.date === dateStr && r.absentTeacher === item.teacherName
         );
+        const hasAnySavedData = hasSavedRecords || item.isSaved || hasReplacedRecords;
         const periodsCount = Object.keys(item.periods || {}).length;
 
         const detailHtml = `
@@ -1112,9 +1156,9 @@
             <div>• <b>ประเภทการลา:</b> <span class="font-bold text-indigo-700">${item.leaveType || 'ไปราชการ'}</span></div>
             <div>• <b>วันที่:</b> <span class="font-bold text-slate-800">${thaiDateStr}</span></div>
             <div>• <b>จำนวนคาบสอน:</b> <span class="font-bold text-slate-800">${periodsCount} คาบ</span></div>
-            ${(hasSavedRecords || item.isSaved) ? `
+            ${hasAnySavedData ? `
               <div class="text-rose-600 font-semibold mt-1.5 pt-1.5 border-t border-rose-100 text-[11px] leading-relaxed">
-                ⚠️ มีข้อมูลบันทึกอยู่ในระบบ การลบจะลบประวัติการสอนแทนและสถิติการลาของวันนี้ออกอย่างถาวร
+                ⚠️ มีข้อมูลบันทึกอยู่ในระบบ การลบจะลบประวัติการสอนแทนและสถิติการลาของวันนี้ออกอย่างถาวร${hasReplacedRecords ? ` (รวมถึงข้อมูลเดิมของ ${item.replacedTeacherNames.join(', ')})` : ''}
               </div>
             ` : `
               <div class="text-slate-500 mt-1.5 pt-1.5 border-t border-slate-100 text-[11px]">
@@ -1125,24 +1169,54 @@
         `;
 
         const executeDelete = async () => {
-          if (hasSavedRecords || item.isSaved) {
-            if (global.TeachDatabase && global.TeachDatabase.deleteSubstitutionsForTeacher) {
-              cachedSubstitutions = await global.TeachDatabase.deleteSubstitutionsForTeacher(dateStr, item.teacherName);
-            } else {
-              const toDelete = (cachedSubstitutions || []).filter(r => r.date === dateStr && r.absentTeacher === item.teacherName);
-              if (toDelete.length > 0) {
-                const ids = toDelete.map(r => r.id).filter(Boolean);
-                if (global.TeachDatabase && global.TeachDatabase.deleteSubstitutionsBatch) {
-                  cachedSubstitutions = await global.TeachDatabase.deleteSubstitutionsBatch(ids);
+          try {
+            // ล้างข้อมูลครูคนเดิมที่เคยถูกเปลี่ยนชื่อออก (replacedTeacherNames) เพื่อไม่ให้ตกค้างใน Firebase
+            if (item.replacedTeacherNames && item.replacedTeacherNames.length > 0) {
+              if (global.TeachDatabase && global.TeachDatabase.deleteSubstitutionsForTeacher) {
+                for (const oldName of item.replacedTeacherNames) {
+                  if (oldName && oldName !== item.teacherName) {
+                    cachedSubstitutions = await global.TeachDatabase.deleteSubstitutionsForTeacher(dateStr, oldName);
+                  }
+                }
+              } else {
+                for (const oldName of item.replacedTeacherNames) {
+                  const toDeleteOld = (cachedSubstitutions || []).filter(r => r.date === dateStr && r.absentTeacher === oldName);
+                  if (toDeleteOld.length > 0) {
+                    const oldIds = toDeleteOld.map(r => r.id).filter(Boolean);
+                    if (global.TeachDatabase && global.TeachDatabase.deleteSubstitutionsBatch) {
+                      cachedSubstitutions = await global.TeachDatabase.deleteSubstitutionsBatch(oldIds);
+                    }
+                  }
+                }
+              }
+              item.replacedTeacherNames = [];
+            }
+
+            // ล้างข้อมูลครูปัจจุบันในการ์ด (ถ้ามีบันทึกในระบบ)
+            if (hasSavedRecords || item.isSaved) {
+              if (global.TeachDatabase && global.TeachDatabase.deleteSubstitutionsForTeacher) {
+                cachedSubstitutions = await global.TeachDatabase.deleteSubstitutionsForTeacher(dateStr, item.teacherName);
+              } else {
+                const toDelete = (cachedSubstitutions || []).filter(r => r.date === dateStr && r.absentTeacher === item.teacherName);
+                if (toDelete.length > 0) {
+                  const ids = toDelete.map(r => r.id).filter(Boolean);
+                  if (global.TeachDatabase && global.TeachDatabase.deleteSubstitutionsBatch) {
+                    cachedSubstitutions = await global.TeachDatabase.deleteSubstitutionsBatch(ids);
+                  }
                 }
               }
             }
-          }
 
-          absentTeachersList.splice(idx, 1);
-          renderAbsentTeachersCards();
-          if (global.TeachApp && global.TeachApp.showToast) {
-            global.TeachApp.showToast(`ลบรายการคุณครู ${item.teacherName} เรียบร้อยแล้ว`, "success");
+            absentTeachersList.splice(idx, 1);
+            renderAbsentTeachersCards();
+            if (global.TeachApp && global.TeachApp.showToast) {
+              global.TeachApp.showToast(`ลบรายการคุณครู ${item.teacherName} เรียบร้อยแล้ว`, "success");
+            }
+          } catch (err) {
+            console.error("Delete absent teacher error:", err);
+            if (global.TeachApp && global.TeachApp.showToast) {
+              global.TeachApp.showToast("เกิดข้อผิดพลาดในการลบข้อมูล: " + (err.message || err), "error");
+            }
           }
         };
 
@@ -1236,23 +1310,35 @@
     const periodsList = Array.isArray(cachedPeriods) ? cachedPeriods : [];
 
     return teacherList
-      .filter(name => name !== absentTeacherName && !absentTeachersList.some(item => item && item.teacherName === name))
       .map(name => {
         const teacherIdx = teacherList.indexOf(name);
         const assignedClass = (teacherIdx >= 0 && dayTimetable[teacherIdx]) ? (dayTimetable[teacherIdx][pIndex] || "") : "";
+        const isSelfCard = (name === absentTeacherName);
         
+        // ตรวจสอบว่าครูท่านนี้อยู่ในรายการครูที่ลาของวันนี้หรือไม่
+        const absentRecord = absentTeachersList.find(item => item && item.teacherName === name);
+        const isAbsentToday = Boolean(absentRecord);
+        const leaveType = absentRecord ? (absentRecord.leaveType || 'ไปราชการ') : '';
+
         // ตรวจสอบว่าถูกเลือกสอนแทนในคาบนี้ไปแล้วหรือยัง (ข้ามครูที่ลารายการปัจจุบัน เพื่อไม่ให้แจ้งเตือนชนกับตัวเอง)
         const isAlreadySubbingInThisPeriod = absentTeachersList.some(item => 
           item && item.teacherName !== absentTeacherName && item.periods && item.periods[periodId] && item.periods[periodId].substituteTeacher === name
         );
 
-        const isFree = !assignedClass.trim() && !isAlreadySubbingInThisPeriod;
+        // กรณีเป็นครูที่ลาวันนี้: ตรวจดูว่าคาบนี้ของตัวเองถูกตั้งค่าเป็น "สอนเอง" (isSelf) หรือไม่
+        const isSelfTeachingInThisPeriod = Boolean(
+          absentRecord && absentRecord.periods && absentRecord.periods[periodId] && absentRecord.periods[periodId].isSelf
+        );
+
+        const isFree = !assignedClass.trim() && !isAlreadySubbingInThisPeriod && !isSelfTeachingInThisPeriod;
 
         let busyWith = "ว่าง";
         if (assignedClass.trim()) {
           busyWith = `มีสอน: ${assignedClass.trim()}`;
         } else if (isAlreadySubbingInThisPeriod) {
           busyWith = `ติดสอนแทนคาบนี้แล้ว`;
+        } else if (isSelfTeachingInThisPeriod) {
+          busyWith = `สอนคาบตัวเอง (สอนเอง)`;
         }
 
         // คำนวณจำนวนคาบที่ว่างในวันนั้น (ไม่รวมคาบพักกลางวัน)
@@ -1263,7 +1349,10 @@
             const isSub = absentTeachersList.some(item => 
               item && item.teacherName !== absentTeacherName && item.periods && item.periods[period.id] && item.periods[period.id].substituteTeacher === name
             );
-            if (!raw.trim() && !isSub) {
+            const isSelf = Boolean(
+              absentRecord && absentRecord.periods && absentRecord.periods[period.id] && absentRecord.periods[period.id].isSelf
+            );
+            if (!raw.trim() && !isSub && !isSelf) {
               freePeriodsCount++;
             }
           }
@@ -1276,10 +1365,17 @@
           grade,
           isFree,
           busyWith,
-          freePeriodsCount
+          freePeriodsCount,
+          isAbsentToday,
+          isSelfCard,
+          leaveType
         };
       })
       .sort((a, b) => {
+        // 0. แยกครูที่ลาวันนี้ไว้ท้ายสุดเสมอ (ทั้งที่ว่างและไม่ว่าง เพื่อให้เลือกคนปกติก่อน)
+        if (!a.isAbsentToday && b.isAbsentToday) return -1;
+        if (a.isAbsentToday && !b.isAbsentToday) return 1;
+
         // 1. แยกกลุ่มว่างกับไม่ว่าง (ครูที่ว่างในคาบนี้ขึ้นก่อน)
         if (a.isFree && !b.isFree) return -1;
         if (!a.isFree && b.isFree) return 1;
@@ -1803,7 +1899,7 @@
     const btn = document.getElementById('btn-pin-drawer');
     if (!btn) return;
     if (isDrawerPinned) {
-      btn.className = 'p-1.5 text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-lg transition-colors cursor-pointer shadow-2xs';
+      btn.className = 'p-1.5 text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-lg transition-colors cursor-pointer shadow-sm';
       btn.title = 'ยกเลิกการตรึงแถบ (คลิกเพื่อปลดตรึง)';
       btn.innerHTML = `<i data-lucide="pin-off" class="w-4 h-4"></i>`;
     } else {
@@ -1911,10 +2007,10 @@
       const hasPeriods = Object.keys(item.periods || {}).length > 0;
 
       return `
-        <label class="pdf-teacher-chip btn-press flex items-center justify-between p-2.5 rounded-xl border text-xs font-bold cursor-pointer transition-all select-none ${isSelected ? 'bg-indigo-50/90 border-indigo-400 text-indigo-950 shadow-xs ring-1 ring-indigo-400/30' : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-slate-300 opacity-70 hover:opacity-100'}">
+        <label class="pdf-teacher-chip btn-press flex items-center justify-between p-2.5 rounded-xl border text-xs font-bold cursor-pointer transition-all select-none ${isSelected ? 'bg-indigo-50/90 border-indigo-400 text-indigo-950 shadow-sm ring-1 ring-indigo-400/30' : 'bg-slate-50 border-slate-200 text-slate-500 hover:border-slate-300 opacity-70 hover:opacity-100'}">
           <div class="flex items-center gap-2.5 min-w-0">
             <input type="checkbox" class="pdf-teacher-checkbox accent-indigo-600 cursor-pointer w-4 h-4 rounded shrink-0" 
-              value="${item.teacherName}" ${isSelected ? 'checked' : ''}>
+              value="${escapeAttr(item.teacherName)}" ${isSelected ? 'checked' : ''}>
             <div class="truncate">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-black border ${band.badgeClass} shrink-0">
@@ -2425,27 +2521,18 @@
         link.click();
         document.body.removeChild(link);
 
-        if (i === 0 && navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+        if (i === 0 && navigator.clipboard && typeof ClipboardItem !== 'undefined' && dataUrl) {
           try {
-            if (hasModernScreenshot && typeof modernScreenshot.domToBlob === 'function') {
-              blob = await modernScreenshot.domToBlob(pageElem, {
-                scale: 2,
-                backgroundColor: '#ffffff',
-                style: {
-                  boxShadow: 'none',
-                  margin: '0 auto'
-                }
-              });
-            } else if (dataUrl) {
-              const res = await fetch(dataUrl);
-              blob = await res.blob();
-            }
+            const res = await fetch(dataUrl);
+            const blob = await res.blob();
             if (blob) {
-              navigator.clipboard.write([
+              await navigator.clipboard.write([
                 new ClipboardItem({ 'image/png': blob })
-              ]).catch(() => {});
+              ]);
             }
-          } catch (e) {}
+          } catch (e) {
+            console.warn("คัดลอกรูปภาพลงคลิปบอร์ดไม่สำเร็จ:", e);
+          }
         }
 
         if (i < pages.length - 1) {
@@ -2512,7 +2599,7 @@
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'day-timetable-modal';
-      modal.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-4 no-print animate-in fade-in duration-150';
+      modal.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 no-print animate-in fade-in duration-150';
       document.body.appendChild(modal);
 
       modal.addEventListener('click', (e) => {
@@ -2592,12 +2679,12 @@
           </td>
           <td class="px-3 py-2 font-semibold text-slate-800">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black border ${band.badgeClass} shrink-0 select-none shadow-2xs">
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black border ${band.badgeClass} shrink-0 select-none shadow-sm">
                 ${band.key}
               </span>
               <span class="font-bold text-slate-900">${teacherName}</span>
               ${isAbsent ? `
-                <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-black bg-rose-600 text-white shadow-2xs">
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[10px] font-black bg-rose-600 text-white shadow-sm">
                   <i data-lucide="user-x" class="w-3 h-3"></i> ลาในวันนี้
                 </span>
               ` : ''}
@@ -2634,7 +2721,7 @@
 
             return `
               <td class="p-2 text-center bg-emerald-50/40">
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300/80 shadow-2xs select-none">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300/80 shadow-sm select-none">
                   <i data-lucide="check" class="w-3 h-3 text-emerald-600"></i>
                   <span>ว่าง</span>
                 </span>
@@ -2701,7 +2788,7 @@
               ${days.map(d => {
                 const isCur = d === currentDay;
                 return `
-                  <button type="button" class="btn-modal-day-switch btn-press px-2.5 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer ${isCur ? 'bg-white text-indigo-700 shadow-xs border border-slate-200/80 font-black' : 'text-slate-600 hover:text-slate-900'}"
+                  <button type="button" class="btn-modal-day-switch btn-press px-2.5 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer ${isCur ? 'bg-white text-indigo-700 shadow-sm border border-slate-200/80 font-black' : 'text-slate-600 hover:text-slate-900'}"
                     data-day="${d}">
                     ${d}
                   </button>
@@ -2726,7 +2813,7 @@
             </span>
 
             <button type="button" 
-              class="btn-modal-grade-filter btn-press px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${modalGradeFilter === 'ALL' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}" 
+              class="btn-modal-grade-filter btn-press px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${modalGradeFilter === 'ALL' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}" 
               data-grade="ALL">
               ทั้งหมด (${(cachedTeachers || []).length})
             </button>
@@ -2736,7 +2823,7 @@
               const isSelected = modalGradeFilter === b.key;
               return `
                 <button type="button" 
-                  class="btn-modal-grade-filter btn-press inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border ${b.badgeClass} ${isSelected ? 'ring-2 ring-indigo-500/40 shadow-xs scale-105 font-black' : 'opacity-85 hover:opacity-100 shadow-2xs'}" 
+                  class="btn-modal-grade-filter btn-press inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border ${b.badgeClass} ${isSelected ? 'ring-2 ring-indigo-500/40 shadow-sm scale-105 font-black' : 'opacity-85 hover:opacity-100 shadow-sm'}" 
                   data-grade="${b.key}">
                   <span class="w-2 h-2 rounded-full ${b.dotClass}"></span>
                   <span>${b.key}</span>
@@ -2760,18 +2847,18 @@
             <!-- ค้นหา -->
             <div class="relative w-full sm:w-60">
               <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input type="text" id="modal-timetable-search" value="${modalSearchQuery}"
+              <input type="text" id="modal-timetable-search" value="${escapeAttr(modalSearchQuery)}"
                 placeholder="ค้นหาชื่อครู หรือวิชา..."
-                class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none transition-all shadow-2xs">
+                class="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none transition-all shadow-sm">
             </div>
           </div>
         </div>
 
         <!-- Table Body -->
         <div class="flex-1 overflow-auto p-4 sm:p-5 sheet-scroll">
-          <div class="border border-slate-200/80 rounded-2xl bg-white shadow-2xs overflow-hidden">
+          <div class="border border-slate-200/80 rounded-2xl bg-white shadow-sm overflow-hidden">
             <table class="w-full text-xs text-left border-collapse">
-              <thead class="bg-slate-100/90 text-slate-700 font-bold sticky top-0 z-10 shadow-xs backdrop-blur-md">
+              <thead class="bg-slate-100/90 text-slate-700 font-bold sticky top-0 z-10 shadow-sm backdrop-blur-md">
                 <tr class="divide-x divide-slate-200/70 border-b border-slate-200">
                   <th class="py-2.5 px-2 text-center w-12 bg-slate-100">ลำดับ</th>
                   <th class="py-2.5 px-4 text-left w-56 bg-slate-100">รายชื่อคุณครู</th>
