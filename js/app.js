@@ -71,12 +71,15 @@
 
   function switchTab(tabName) {
     if (!tabName) return;
+    if (currentTab === 'admin' && tabName !== 'admin' && global.TeachAdmin && typeof global.TeachAdmin.guardLeaveAdminTab === 'function') {
+      if (!global.TeachAdmin.guardLeaveAdminTab()) return;
+    }
     currentTab = tabName;
 
     // อัปเดตรูปลักษณ์ปุ่มแท็บ
     document.querySelectorAll('.nav-tab-btn').forEach(btn => {
       if (btn.dataset.tab === tabName) {
-        btn.className = "nav-tab-btn px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-bold text-indigo-700 bg-white rounded-xl shadow-xs border border-slate-200/80 transition-all flex items-center gap-2 cursor-pointer";
+        btn.className = "nav-tab-btn px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-bold text-indigo-700 bg-white rounded-xl shadow-sm border border-slate-200/80 transition-all flex items-center gap-2 cursor-pointer";
       } else {
         btn.className = "nav-tab-btn px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 hover:bg-white/60 rounded-xl transition-all flex items-center gap-2 cursor-pointer";
       }

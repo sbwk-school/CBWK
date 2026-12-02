@@ -17,10 +17,14 @@
     getAllTimetables, 
     saveDayTimetable, 
     saveAllTimetables,
+    saveRosterAndTimetablesBatch,
     getSubstitutions,
     migrateTeacherNameInSubstitutions,
     getFirebaseConfig,
-    clearSubstitutionHistory
+    clearSubstitutionHistory,
+    auditDatabaseIntegrity,
+    repairTimetableAlignment,
+    exportDatabaseBackup
   } = global.TeachDatabase;
 
   function normalizeName(name) {
@@ -72,6 +76,10 @@
   let activeAdminTab = 'school';
   let selectedDay = 'จันทร์';
   let isSheetEditMode = false;
+  let isTeachersEditMode = false;
+  let draftTeacherNames = {};
+  let originalTeachersPeriodSnapshot = null;
+  let originalGradesPeriodSnapshot = null;
   let originalTimetablesSnapshot = null;
   let originalTeachersSnapshot = null;
   let activeTimetables = {};
@@ -89,7 +97,63 @@
   let sheetFilterGrade = 'ALL';
   let sessionRawLogoUrl = null;
 
+  function showToastMsg(message, type = "info") {
+    if (global.TeachApp && global.TeachApp.showToast) {
+      global.TeachApp.showToast(message, type);
+    }
+  }
+
+  function guardCrossTabEdit() {
+    if (isSheetEditMode) {
+      const ok = (typeof confirm === 'function')
+        ? confirm(`กำลังเปิดโหมดแก้ไขตารางสอน (วัน${selectedDay}) ค้างไว้\n\nกด "ตกลง (OK)" เพื่อยกเลิกการแก้ไขค้างไว้แล้วเปลี่ยนหน้า\nกด "ยกเลิก (Cancel)" เพื่ออยู่หน้าเดิมและกดบันทึกข้อมูล`)
+        : false;
+      if (!ok) {
+        showToastMsg(`กรุณากด "บันทึกข้อมูล" หรือ "ยกเลิก" การแก้ไขตารางสอนวัน${selectedDay} ก่อนสลับแท็บ`, "error");
+        return false;
+      }
+      if (originalTimetablesSnapshot) {
+        activeTimetables = JSON.parse(JSON.stringify(originalTimetablesSnapshot));
+      }
+      if (originalTeachersSnapshot) {
+        if (originalTeachersSnapshot._grades) {
+          activeTeacherGrades = { ...originalTeachersSnapshot._grades };
+        }
+        activeTeachers = [...originalTeachersSnapshot];
+      }
+      isSheetEditMode = false;
+      originalTimetablesSnapshot = null;
+      originalTeachersSnapshot = null;
+    }
+
+    if (isTeachersEditMode) {
+      const ok = (typeof confirm === 'function')
+        ? confirm(`กำลังเปิดโหมดแก้ไขรายชื่อครูค้างไว้\n\nกด "ตกลง (OK)" เพื่อยกเลิกการแก้ไขรายชื่อแล้วเปลี่ยนหน้า\nกด "ยกเลิก (Cancel)" เพื่ออยู่หน้าเดิมและกดบันทึกก่อน`)
+        : false;
+      if (!ok) {
+        showToastMsg(`กรุณากด "บันทึก & ซิงค์ทุกจุด" หรือ "ยกเลิก" การแก้ไขรายชื่อครูก่อนสลับแท็บ`, "error");
+        return false;
+      }
+      if (originalTeachersPeriodSnapshot) {
+        activeTeachers = [...originalTeachersPeriodSnapshot];
+      }
+      if (originalGradesPeriodSnapshot) {
+        activeTeacherGrades = { ...originalGradesPeriodSnapshot };
+      }
+      isTeachersEditMode = false;
+      draftTeacherNames = {};
+      originalTeachersPeriodSnapshot = null;
+      originalGradesPeriodSnapshot = null;
+    }
+
+    return true;
+  }
+
   async function saveTeacherRosterAndTimetables() {
+    if (saveRosterAndTimetablesBatch) {
+      await saveRosterAndTimetablesBatch(activeTeachers, activeTeacherGrades, activeTimetables);
+      return;
+    }
     await saveTeachers(activeTeachers);
     if (saveTeacherGrades) await saveTeacherGrades(activeTeacherGrades);
     if (saveAllTimetables) {
@@ -104,12 +168,10 @@
   }
 
   function showRosterSaveResult(error) {
-    if (global.TeachApp && global.TeachApp.showToast) {
-      global.TeachApp.showToast(
-        error ? `บันทึกรายชื่อครูไม่สำเร็จ: ${error.message}` : "บันทึกรายชื่อครูและตารางสอนแล้ว",
-        error ? "error" : "success"
-      );
-    }
+    showToastMsg(
+      error ? `บันทึกรายชื่อครูไม่สำเร็จ: ${error.message}` : "บันทึกรายชื่อครูและตารางสอนทั้ง 5 วันแล้ว",
+      error ? "error" : "success"
+    );
   }
 
   async function initAdminPage() {
@@ -360,6 +422,13 @@
               </span>
             `}
 
+            <button id="btn-open-data-health" type="button"
+              class="btn-press hover-lift-sm inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold rounded-xl border border-sky-200/80 transition-colors cursor-pointer shadow-sm"
+              title="ตรวจสอบความตรงกันของฐานข้อมูลและดาวน์โหลดไฟล์สำรอง">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              เช็คข้อมูล & สำรอง
+            </button>
+
             <button id="btn-open-reset-confirm" type="button"
               class="btn-press hover-lift-sm inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl border border-rose-200/80 transition-colors cursor-pointer shadow-sm"
               title="ล้างประวัติการลาและการสอนแทน">
@@ -416,6 +485,7 @@
     `;
 
     document.getElementById('btn-lock-admin').addEventListener('click', () => {
+      if (!guardCrossTabEdit()) return;
       sessionStorage.removeItem('teach_admin_unlocked');
       isUnlocked = false;
       renderPinLockScreen();
@@ -423,13 +493,17 @@
 
     container.querySelectorAll('.admin-tab-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
-        activeAdminTab = e.currentTarget.dataset.tab;
+        const nextTab = e.currentTarget.dataset.tab;
+        if (nextTab === activeAdminTab) return;
+        if (!guardCrossTabEdit()) return;
+        activeAdminTab = nextTab;
         renderAdminDashboard();
       });
     });
 
     renderActiveTabContent();
     renderResetDialog(container);
+    renderDataHealthModal(container);
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -564,6 +638,227 @@
         pinError.textContent = error.message || 'ล้างประวัติไม่สำเร็จ กรุณาลองใหม่';
         pinError.classList.remove('hidden');
         console.error('Clear substitution history error:', error);
+      }
+    });
+  }
+
+  function renderDataHealthModal(container) {
+    const openBtn = document.getElementById('btn-open-data-health');
+    if (!openBtn) return;
+
+    const modalHost = document.createElement('div');
+    modalHost.innerHTML = `
+      <div id="data-health-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="health-modal-title">
+        <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+          <div class="px-5 py-4 bg-gradient-to-r from-sky-50 via-indigo-50 to-white border-b border-slate-200 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+              <span class="p-2.5 rounded-2xl bg-gradient-to-tr from-sky-600 to-indigo-600 text-white shadow-sm">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </span>
+              <div>
+                <h3 id="health-modal-title" class="text-base font-bold text-slate-900">ตรวจสอบความตรงกัน & สำรองฐานข้อมูล</h3>
+                <p class="text-xs text-slate-500">ตรวจสอบรายชื่อครู ตารางสอน 5 วัน และประวัติสอนแทนโดยตรงโดยไม่ต้องเปิด Firebase Console</p>
+              </div>
+            </div>
+            <button type="button" id="btn-close-health-modal" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <div id="health-modal-body" class="p-5 overflow-y-auto flex-1 space-y-4 text-xs bg-slate-50/50">
+            <div class="text-center py-8 text-slate-400">กำลังเตรียมการตรวจสอบ...</div>
+          </div>
+
+          <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-rerun-health-audit" class="btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>สแกนอีกครั้ง</span>
+              </button>
+              <button type="button" id="btn-repair-health-alignment" class="btn-press hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm cursor-pointer">
+                <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
+                <span>ซ่อมแซมความสอดคล้องอัตโนมัติ</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-download-db-backup" class="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>ดาวน์โหลดไฟล์สำรอง (.json)</span>
+              </button>
+              <button type="button" id="btn-close-health-footer" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">
+                ปิด
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    container.appendChild(modalHost);
+
+    const modal = document.getElementById('data-health-modal');
+    const bodyEl = document.getElementById('health-modal-body');
+    const repairBtn = document.getElementById('btn-repair-health-alignment');
+    const rerunBtn = document.getElementById('btn-rerun-health-audit');
+    const backupBtn = document.getElementById('btn-download-db-backup');
+    let lastReport = null;
+
+    const closeModal = () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    const runAudit = async () => {
+      bodyEl.innerHTML = `<div class="text-center py-10 text-slate-500 font-semibold">กำลังตรวจสอบฐานข้อมูล...</div>`;
+      repairBtn.classList.add('hidden');
+      try {
+        if (!auditDatabaseIntegrity) {
+          throw new Error('ไม่พบฟังก์ชันตรวจสอบฐานข้อมูล');
+        }
+        const report = await auditDatabaseIntegrity();
+        lastReport = report;
+        const { summary, issues, isHealthy, source } = report;
+
+        const hasAutoFixable = issues.timetableMismatches.length > 0 || issues.missingGrades.length > 0 || issues.spacingDriftSubs.length > 0;
+        if (hasAutoFixable) {
+          repairBtn.classList.remove('hidden');
+        }
+
+        const renderCheckRow = (ok, title, detailHtml) => `
+          <div class="p-3.5 rounded-2xl border ${ok ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/80 border-rose-200'} space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm ${ok ? 'text-emerald-900' : 'text-rose-900'} flex items-center gap-2">
+                <i data-lucide="${ok ? 'check-circle-2' : 'alert-triangle'}" class="w-4 h-4 ${ok ? 'text-emerald-600' : 'text-rose-600'} shrink-0"></i>
+                <span>${title}</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${ok ? 'bg-emerald-200/80 text-emerald-900' : 'bg-rose-200/80 text-rose-900'}">
+                ${ok ? 'ปกติ' : 'พบจุดควรแก้ไข'}
+              </span>
+            </div>
+            <div class="text-xs ${ok ? 'text-emerald-800' : 'text-rose-800'} pl-6">${detailHtml}</div>
+          </div>
+        `;
+
+        const dupOk = issues.duplicateTeachers.length === 0 && issues.missingGrades.length === 0;
+        const ttOk = issues.timetableMismatches.length === 0;
+        const subOk = issues.orphanSubTeachers.length === 0 && issues.spacingDriftSubs.length === 0 && issues.phantomPeriods.length === 0;
+
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-[11px] text-slate-500 font-semibold">แหล่งข้อมูล</div>
+              <div class="text-sm font-black mt-0.5 ${source === 'cloud' ? 'text-emerald-700' : 'text-amber-700'}">${source === 'cloud' ? 'Cloud Firestore' : 'LocalStorage'}</div>
+            </div>
+            <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-[11px] text-slate-500 font-semibold">รายชื่อครูหลัก</div>
+              <div class="text-sm font-black mt-0.5 text-slate-800">${summary.teacherCount} ท่าน</div>
+            </div>
+            <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-[11px] text-slate-500 font-semibold">ตาราง 5 วันตรงกัน</div>
+              <div class="text-sm font-black mt-0.5 ${summary.daysMatchedCount === 5 ? 'text-emerald-700' : 'text-rose-700'}">${summary.daysMatchedCount} / 5 วัน</div>
+            </div>
+            <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="text-[11px] text-slate-500 font-semibold">ประวัติการสอนแทน</div>
+              <div class="text-sm font-black mt-0.5 text-slate-800">${summary.subCount} รายการ</div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            ${renderCheckRow(
+              dupOk,
+              '1. รายชื่อครูหลักและช่วงชั้น (teachers/list)',
+              dupOk
+                ? `ไม่พบชื่อซ้ำหรือช่วงชั้นตกหล่นทั้ง ${summary.teacherCount} ท่าน`
+                : [
+                    issues.duplicateTeachers.length ? `• ชื่อซ้ำ/ว่าง ${issues.duplicateTeachers.length} รายการ: ${issues.duplicateTeachers.map(d => escapeAttr(d.name)).join(', ')}` : '',
+                    issues.missingGrades.length ? `• ยังไม่กำหนดช่วงชั้น ${issues.missingGrades.length} ท่าน: ${issues.missingGrades.map(escapeAttr).join(', ')}` : ''
+                  ].filter(Boolean).join('<br>')
+            )}
+            ${renderCheckRow(
+              ttOk,
+              '2. ความตรงกันของตารางสอนทั้ง 5 วัน (จันทร์–ศุกร์)',
+              ttOk
+                ? `รายชื่อครูและลำดับแถวทั้ง 5 วันตรงกับรายชื่อหลักครบ 100%`
+                : issues.timetableMismatches.map(m => `• วัน${escapeAttr(m.day)}: ${escapeAttr(m.reason)}`).join('<br>')
+            )}
+            ${renderCheckRow(
+              subOk,
+              '3. ประวัติการลาและการสอนแทน (substitutions)',
+              subOk
+                ? `ตรวจสอบทั้ง ${summary.subCount} รายการแล้ว ชื่อครูตรงกับระบบและไม่พบคาบหลอนตกค้าง`
+                : [
+                    issues.orphanSubTeachers.length ? `• พบชื่อครูที่ไม่อยู่ในรายชื่อปัจจุบัน ${issues.orphanSubTeachers.length} รายการ (ตัวอย่าง: ${issues.orphanSubTeachers.slice(0, 3).map(o => `${escapeAttr(o.date)} ${escapeAttr(o.name)}`).join(', ')})` : '',
+                    issues.spacingDriftSubs.length ? `• พบชื่อวรรคต่างจากรายชื่อหลัก ${issues.spacingDriftSubs.length} รายการ` : '',
+                    issues.phantomPeriods.length ? `• พบคาบเกินนอกตารางที่ยังไม่จัดสอนแทน ${issues.phantomPeriods.length} รายการ` : ''
+                  ].filter(Boolean).join('<br>')
+            )}
+          </div>
+
+          <div class="text-[11px] text-slate-500 text-right">
+            สถานะรวม: <strong class="${isHealthy ? 'text-emerald-700' : 'text-amber-700'}">${isHealthy ? 'ฐานข้อมูลสมบูรณ์ 100%' : 'พบจุดที่ควรซ่อมแซม'}</strong>
+          </div>
+        `;
+      } catch (err) {
+        bodyEl.innerHTML = `<div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">ตรวจสอบไม่สำเร็จ: ${escapeAttr(err.message || err)}</div>`;
+      }
+      if (window.lucide) window.lucide.createIcons();
+    };
+
+    openBtn.addEventListener('click', () => {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      runAudit();
+    });
+    document.getElementById('btn-close-health-modal').addEventListener('click', closeModal);
+    document.getElementById('btn-close-health-footer').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    rerunBtn.addEventListener('click', runAudit);
+
+    repairBtn.addEventListener('click', async () => {
+      repairBtn.disabled = true;
+      try {
+        if (repairTimetableAlignment) await repairTimetableAlignment();
+        if (lastReport && lastReport.issues.spacingDriftSubs.length > 0 && migrateTeacherNameInSubstitutions) {
+          const seenPairs = new Set();
+          for (const d of lastReport.issues.spacingDriftSubs) {
+            const pairKey = `${d.actual}>>>${d.expected}`;
+            if (!seenPairs.has(pairKey)) {
+              seenPairs.add(pairKey);
+              await migrateTeacherNameInSubstitutions(d.actual, d.expected);
+            }
+          }
+        }
+        await loadAdminData();
+        renderActiveTabContent();
+        showToastMsg('ซ่อมแซมความสอดคล้องตาราง 5 วันและชื่อครูเรียบร้อยแล้ว', 'success');
+        await runAudit();
+      } catch (err) {
+        showToastMsg('ซ่อมแซมไม่สำเร็จ: ' + (err.message || err), 'error');
+      } finally {
+        repairBtn.disabled = false;
+      }
+    });
+
+    backupBtn.addEventListener('click', async () => {
+      backupBtn.disabled = true;
+      try {
+        const data = exportDatabaseBackup
+          ? await exportDatabaseBackup()
+          : { exportedAt: new Date().toISOString(), teachers: activeTeachers, teacherGrades: activeTeacherGrades, timetables: activeTimetables, substitutions: activeSubstitutions };
+        const json = JSON.stringify(data, null, 2);
+        const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `wangpikul_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToastMsg('ดาวน์โหลดไฟล์สำรองฐานข้อมูล (.json) เรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToastMsg('สำรองข้อมูลไม่สำเร็จ: ' + (err.message || err), 'error');
+      } finally {
+        backupBtn.disabled = false;
       }
     });
   }
@@ -725,15 +1020,14 @@
       const periods = [];
       for (let p = 0; p < 7; p++) {
         const colIdx = periodCols[p] !== undefined ? periodCols[p] : (colTeacher + 1 + p);
-        const cellVal = String(r[colIdx] || '').trim();
-        if (/พักกลางวัน/i.test(cellVal) || /^\d{1,2}[.:]\d{2}\s*-\s*\d{1,2}[.:]\d{2}$/.test(cellVal)) {
+        const rawCell = String(r[colIdx] || '').replace(/[\r\n]+/g, ' ').trim();
+        const cellVal = rawCell === '-' ? '' : rawCell;
+        if (!cellVal || /พักกลางวัน/i.test(cellVal) || /^\d{1,2}[.:]\d{2}\s*-\s*\d{1,2}[.:]\d{2}$/.test(cellVal)) {
           periods.push("");
         } else {
           periods.push(cellVal);
-          if (cellVal) {
-            teacherSubjects[teacherName].push(cellVal);
-            totalSlotsCount++;
-          }
+          teacherSubjects[teacherName].push(cellVal);
+          totalSlotsCount++;
         }
       }
 
@@ -745,7 +1039,10 @@
 
     detectedTeachers.forEach(tName => {
       const subs = teacherSubjects[tName] || [];
-      const grade = analyzeGradeBandFromSubjects(subs, activeTeacherGrades[tName] || "ป.1-3");
+      const tNorm = normalizeName(tName);
+      const matchedGradeKey = Object.keys(activeTeacherGrades || {}).find(k => normalizeName(k) === tNorm);
+      const existingGrade = activeTeacherGrades[tName] || (matchedGradeKey && activeTeacherGrades[matchedGradeKey]) || "";
+      const grade = existingGrade || analyzeGradeBandFromSubjects(subs, "ป.1-3");
       analyzedGrades[tName] = grade;
       gradeCounts[grade] = (gradeCounts[grade] || 0) + 1;
     });
@@ -837,6 +1134,22 @@
     let existingModal = document.getElementById('excel-analysis-modal');
     if (existingModal) existingModal.remove();
 
+    const prevNormSet = new Set((activeTeachers || []).map(t => normalizeName(t)));
+    const nextNormSet = new Set((analysisResult.teachers || []).map(t => normalizeName(t)));
+    const addedTeachers = (analysisResult.teachers || []).filter(t => !prevNormSet.has(normalizeName(t)));
+    const removedTeachers = (activeTeachers || []).filter(t => !nextNormSet.has(normalizeName(t)));
+
+    const diffBannerHtml = (addedTeachers.length > 0 || removedTeachers.length > 0) ? `
+      <div class="mx-4 sm:mx-5 mt-4 p-3 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1 shrink-0">
+        <div class="font-bold flex items-center gap-1.5">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <span>พบการเปลี่ยนแปลงรายชื่อครูเทียบกับข้อมูลปัจจุบัน:</span>
+        </div>
+        ${addedTeachers.length ? `<div>• <strong>รายชื่อใหม่ / เพิ่มเข้า (${addedTeachers.length}):</strong> ${addedTeachers.map(escapeAttr).join(', ')}</div>` : ''}
+        ${removedTeachers.length ? `<div>• <strong>ไม่มีในไฟล์ Excel (${removedTeachers.length}):</strong> ${removedTeachers.map(escapeAttr).join(', ')}</div>` : ''}
+      </div>
+    ` : '';
+
     const modalHtml = `
       <div id="excel-analysis-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
         <div class="glass-card bg-white rounded-3xl shadow-2xl border border-slate-200/90 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
@@ -854,7 +1167,7 @@
                     วิเคราะห์อัตโนมัติ
                   </span>
                 </h3>
-                <p class="text-xs text-slate-500">ไฟล์: <span class="font-bold text-emerald-800">${fileName}</span> • ระบบวิเคราะห์วิชาสอนและจำแนกช่วงชั้นครูแต่ละท่านให้อัตโนมัติ</p>
+                <p class="text-xs text-slate-500">ไฟล์: <span class="font-bold text-emerald-800">${escapeAttr(fileName)}</span> • ระบบวิเคราะห์วิชาสอนและจำแนกช่วงชั้นครูแต่ละท่านให้อัตโนมัติ</p>
               </div>
             </div>
 
@@ -862,6 +1175,8 @@
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
+
+          ${diffBannerHtml}
 
           <!-- Modal Stats Row -->
           <div class="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
@@ -998,6 +1313,7 @@
           }
         });
 
+        const prevTeachers = [...(activeTeachers || [])];
         activeTeachers = [...analysisResult.teachers];
         activeTeacherGrades = { ...analysisResult.grades };
 
@@ -1008,22 +1324,27 @@
           });
         });
 
-        await saveTeachers(activeTeachers);
-        if (saveTeacherGrades) {
-          await saveTeacherGrades(activeTeacherGrades);
-        }
-        if (saveAllTimetables) {
-          await saveAllTimetables(activeTimetables, activeTeachers);
-        } else {
-          await saveDayTimetable(selectedDay, activeTimetables[selectedDay], activeTeachers);
+        await saveTeacherRosterAndTimetables();
+
+        if (migrateTeacherNameInSubstitutions) {
+          for (const oldT of prevTeachers) {
+            const matchedNew = activeTeachers.find(t => normalizeName(t) === normalizeName(oldT));
+            if (matchedNew && matchedNew !== oldT) {
+              await migrateTeacherNameInSubstitutions(oldT, matchedNew);
+            }
+          }
+          if (getSubstitutions) {
+            activeSubstitutions = (await getSubstitutions()) || activeSubstitutions;
+          }
         }
 
+        isSheetEditMode = false;
+        originalTimetablesSnapshot = null;
+        originalTeachersSnapshot = null;
         closeModal();
         renderSpreadsheetTab(container);
 
-        if (global.TeachApp && global.TeachApp.showToast) {
-          global.TeachApp.showToast(`นำเข้าตารางสอนครู ${activeTeachers.length} ท่านและบันทึกสำเร็จ!`, "success");
-        }
+        showToastMsg(`นำเข้าตารางสอนครู ${activeTeachers.length} ท่านและบันทึกแบบซิงค์ 5 วันสำเร็จ!`, "success");
       } catch (err) {
         confirmBtn.disabled = false;
         confirmBtn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i><span>นำเข้าข้อมูลสู่ตารางและบันทึก</span>`;
@@ -1098,10 +1419,11 @@
               </button>
             `}
 
-            <button id="btn-add-teacher-row" 
-              class="btn-press hover-lift-sm px-3 py-1.5 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 text-xs font-bold rounded-xl border border-slate-200/80 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm">
-              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-              <span>เพิ่มคุณครู</span>
+            <button id="btn-manage-teachers-from-sheet" 
+              class="btn-press hover-lift-sm px-3 py-1.5 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 text-xs font-bold rounded-xl border border-slate-200/80 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+              title="เพิ่ม ลบ หรือแก้ไขรายชื่อครูได้ที่แท็บ คาบ & ครู (ซิงค์ครบทั้ง 5 วันอัตโนมัติ)">
+              <i data-lucide="users" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>จัดการรายชื่อครู</span>
             </button>
 
             <!-- 1. ปุ่มดาวน์โหลด Excel -->
@@ -1158,7 +1480,7 @@
               <span class="p-1.5 bg-amber-200 text-amber-900 rounded-lg shrink-0">
                 <i data-lucide="edit-3" class="w-4 h-4"></i>
               </span>
-              <span><strong>โหมดแก้ไขตารางสอนเปิดอยู่:</strong> คลิกพิมพ์แก้ไขวิชา/ห้องในแต่ละช่องได้เหมือน Excel เมื่อแก้ไขเสร็จแล้วกด <strong>"บันทึกข้อมูล"</strong></span>
+              <span><strong>โหมดแก้ไขตารางสอนเปิดอยู่:</strong> คลิกพิมพ์แก้ไขวิชา/ห้องได้เหมือน Excel (รายชื่อครูซิงค์ตรงจากแท็บ <strong>"คาบ &amp; ครู"</strong>) เมื่อเสร็จแล้วกด <strong>"บันทึกข้อมูล"</strong></span>
             </div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black bg-amber-200 text-amber-950 border border-amber-400 self-start sm:self-auto shadow-sm">
               <span class="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span>
@@ -1169,7 +1491,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-indigo-800 bg-indigo-50/70 p-3 rounded-xl border border-indigo-100">
             <div class="flex items-center gap-2">
               <i data-lucide="info" class="w-4 h-4 text-indigo-600 shrink-0"></i>
-              <span>กำลังแสดงตารางสอน<strong>วัน${selectedDay}</strong> — กดปุ่ม <strong>"แก้ไขตารางสอน"</strong> หรือคลิกที่ช่องตารางเพื่อแก้ไขข้อมูลเหมือน Excel</span>
+              <span>กำลังแสดงตารางสอน<strong>วัน${selectedDay}</strong> — กดปุ่ม <strong>"แก้ไขตารางสอน"</strong> หรือคลิกที่ช่องวิชาเพื่อแก้ไข (ต้องการแก้ชื่อครูให้ไปที่ <strong>"จัดการรายชื่อครู"</strong>)</span>
             </div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black border ${currentDayConfig.badgeClass} self-start sm:self-auto shadow-sm">
               <span class="w-2 h-2 rounded-full ${currentDayConfig.dotClass}"></span>
@@ -1190,12 +1512,11 @@
                     <div class="text-[10px] font-normal text-slate-500">${p.time}</div>
                   </th>
                 `).join('')}
-                <th class="py-2.5 px-2 text-center w-12">ลบ</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-200/60">
               ${activeTeachers.map((teacherName, tIdx) => {
-                const grade = activeTeacherGrades[teacherName] || 'ป.1-3';
+                const grade = resolveTeacherGrade(teacherName);
                 if (sheetFilterGrade !== 'ALL' && grade !== sheetFilterGrade) return '';
 
                 const band = (GRADE_BANDS || []).find(b => b.key === grade) || (GRADE_BANDS && GRADE_BANDS[0]) || { 
@@ -1214,16 +1535,9 @@
                         <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black border ${band.badgeClass} shrink-0 select-none shadow-sm" title="ช่วงชั้น: ${band.label}">
                           ${band.key}
                         </span>
-                        ${isSheetEditMode ? `
-                          <input type="text" value="${escapeAttr(teacherName)}" 
-                            class="teacher-name-input sheet-cell-edit-input flex-1 py-1 px-2 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-lg shadow-sm focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none transition-all"
-                            data-index="${tIdx}" data-oldname="${escapeAttr(teacherName)}">
-                        ` : `
-                          <span class="view-mode-cell font-bold text-slate-800 py-1 px-1.5 cursor-pointer hover:text-indigo-600 transition-colors"
-                            data-tindex="${tIdx}" data-type="teacher" title="คลิกเพื่อแก้ไขตารางสอน">
-                            ${teacherName}
-                          </span>
-                        `}
+                        <span class="font-bold text-slate-800 py-1 px-1.5" title="รายชื่อครูซิงค์จากแท็บ คาบ & ครู">
+                          ${escapeAttr(teacherName)}
+                        </span>
                       </div>
                     </td>
                     ${activePeriods.map((period, pIdx) => {
@@ -1238,18 +1552,12 @@
                           ` : `
                             <div class="view-mode-cell py-1.5 px-2 text-center text-xs font-semibold text-slate-800 cursor-pointer hover:bg-white/80 hover:text-indigo-700 transition-all select-none rounded-lg"
                               data-tindex="${tIdx}" data-pindex="${pIdx}" title="คลิกเพื่อแก้ไขตารางสอน">
-                              ${val ? val : (period.isBreak ? '<span class="text-amber-800/60 font-medium">พักกลางวัน</span>' : '<span class="text-slate-400 font-normal">-</span>')}
+                              ${val ? escapeAttr(val) : (period.isBreak ? '<span class="text-amber-800/60 font-medium">พักกลางวัน</span>' : '<span class="text-slate-400 font-normal">-</span>')}
                             </div>
                           `}
                         </td>
                       `;
                     }).join('')}
-                    <td class="text-center p-1 ${band.cellBg}">
-                      <button class="btn-delete-teacher-row text-slate-400 hover:text-rose-600 p-1 cursor-pointer transition-colors"
-                        data-index="${tIdx}" title="ลบคุณครูแถวนี้">
-                        <i data-lucide="trash" class="w-3.5 h-3.5"></i>
-                      </button>
-                    </td>
                   </tr>
                 `;
               }).join('')}
@@ -1295,17 +1603,6 @@
 
     function collectCurrentSheetEdits() {
       if (!isSheetEditMode) return;
-      container.querySelectorAll('.teacher-name-input').forEach(input => {
-        const idx = parseInt(input.dataset.index);
-        const oldName = input.dataset.oldname || activeTeachers[idx];
-        const newName = input.value.trim();
-        if (!isNaN(idx) && newName && newName !== oldName) {
-          activeTeacherGrades[newName] = activeTeacherGrades[oldName] || "ป.1-3";
-          delete activeTeacherGrades[oldName];
-          activeTeachers[idx] = newName;
-          input.dataset.oldname = newName;
-        }
-      });
       container.querySelectorAll('.grid-cell-input').forEach(input => {
         const tIdx = parseInt(input.dataset.tindex);
         const pIdx = parseInt(input.dataset.pindex);
@@ -1317,22 +1614,19 @@
       });
     }
 
-    // Click cell in View Mode to quickly enter Edit Mode and focus that cell
+    // Click cell in View Mode to quickly enter Edit Mode and focus that period cell
     if (!isSheetEditMode) {
       container.querySelectorAll('.view-mode-cell').forEach(cell => {
         cell.addEventListener('click', () => {
           const tIdx = cell.dataset.tindex;
           const pIdx = cell.dataset.pindex;
-          const isTeacher = cell.dataset.type === 'teacher';
           isSheetEditMode = true;
           originalTimetablesSnapshot = JSON.parse(JSON.stringify(activeTimetables));
           originalTeachersSnapshot = [...activeTeachers];
           originalTeachersSnapshot._grades = { ...activeTeacherGrades };
           renderSpreadsheetTab(container);
           setTimeout(() => {
-            const input = isTeacher
-              ? container.querySelector(`.teacher-name-input[data-index="${tIdx}"]`)
-              : container.querySelector(`.grid-cell-input[data-tindex="${tIdx}"][data-pindex="${pIdx}"]`);
+            const input = container.querySelector(`.grid-cell-input[data-tindex="${tIdx}"][data-pindex="${pIdx}"]`);
             if (input) {
               input.focus();
               input.select();
@@ -1368,86 +1662,14 @@
       });
     });
 
-    container.querySelectorAll('.teacher-name-input').forEach(input => {
-      input.addEventListener('change', (e) => {
-        const idx = parseInt(e.target.dataset.index);
-        const oldName = e.target.dataset.oldname || activeTeachers[idx];
-        const newName = e.target.value.trim();
-        if (newName && newName !== oldName) {
-          activeTeacherGrades[newName] = activeTeacherGrades[oldName] || "ป.1-3";
-          delete activeTeacherGrades[oldName];
-          activeTeachers[idx] = newName;
-          e.target.dataset.oldname = newName;
-        }
+    const btnManageTeachers = document.getElementById('btn-manage-teachers-from-sheet');
+    if (btnManageTeachers) {
+      btnManageTeachers.addEventListener('click', () => {
+        if (!guardCrossTabEdit()) return;
+        activeAdminTab = 'periods';
+        renderAdminDashboard();
       });
-    });
-
-    document.getElementById('btn-add-teacher-row').addEventListener('click', async () => {
-      const newName = prompt("กรุณาระบุชื่อ-นามสกุลของคุณครูท่านใหม่:");
-      if (newName && newName.trim()) {
-        const trimmed = newName.trim();
-        activeTeachers.push(trimmed);
-        activeTeacherGrades[trimmed] = sheetFilterGrade !== 'ALL' ? sheetFilterGrade : 'ป.1-3';
-        const daysList = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์"];
-        daysList.forEach(d => {
-          if (!activeTimetables[d]) activeTimetables[d] = [];
-          activeTimetables[d].push(["", "", "", "", "", "", ""]);
-        });
-        renderSpreadsheetTab(container);
-        try {
-          await saveTeacherRosterAndTimetables();
-          showRosterSaveResult();
-        } catch (error) {
-          showRosterSaveResult(error);
-        }
-      }
-    });
-
-    container.querySelectorAll('.btn-delete-teacher-row').forEach(btn => {
-      btn.addEventListener('click', async (e) => {
-        const idx = parseInt(e.currentTarget.dataset.index);
-        const name = activeTeachers[idx];
-
-        const doDelete = async () => {
-          delete activeTeacherGrades[name];
-          activeTeachers.splice(idx, 1);
-          const daysList = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์"];
-          daysList.forEach(d => {
-            if (activeTimetables[d]) activeTimetables[d].splice(idx, 1);
-          });
-          renderSpreadsheetTab(container);
-          try {
-            await saveTeacherRosterAndTimetables();
-            showRosterSaveResult();
-          } catch (error) {
-            showRosterSaveResult(error);
-          }
-        };
-
-        const confirmFn = (global.TeachApp && global.TeachApp.requestAdminPinConfirm) || global.requestAdminPinConfirm;
-        if (confirmFn) {
-          confirmFn({
-            title: `ยืนยันลบคุณครูออกจากระบบ`,
-            subtitle: "กรุณากรอกรหัสแอดมิน 4 หลัก เพื่อยืนยันการลบคุณครูและตารางสอน",
-            detailHtml: `
-              <div class="flex items-center gap-2 mb-2 font-bold text-slate-800 text-sm">
-                <i data-lucide="user-minus" class="w-4 h-4 text-rose-500"></i>
-                <span>ต้องการลบคุณครู: <span class="text-rose-600 font-black">${name}</span></span>
-              </div>
-              <div class="text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl border border-rose-200/80 leading-relaxed">
-                ⚠️ การลบจะนำชื่อคุณครู ข้อมูลช่วงชั้น และตารางสอนทั้งหมดของคุณครูท่านนี้ออกจากระบบทันที
-              </div>
-            `,
-            confirmButtonText: "ยืนยันลบคุณครู",
-            onConfirm: doDelete
-          });
-        } else {
-          if (confirm(`ต้องการลบคุณครู "${name}" ออกจากระบบใช่หรือไม่?`)) {
-            await doDelete();
-          }
-        }
-      });
-    });
+    }
 
     // 1. Upload Excel / CSV Handler
     const btnUploadExcel = document.getElementById('btn-upload-excel');
@@ -1470,73 +1692,30 @@
     const btnSaveAllData = document.getElementById('btn-save-all-data');
     if (btnSaveAllData) {
       btnSaveAllData.addEventListener('click', async () => {
-        // Collect latest teacher names from table
-        container.querySelectorAll('.teacher-name-input').forEach(input => {
-          const idx = parseInt(input.dataset.index);
-          const oldName = input.dataset.oldname;
-          const newName = input.value.trim();
-          if (!isNaN(idx) && newName && newName !== oldName) {
-            activeTeacherGrades[newName] = activeTeacherGrades[oldName] || "ป.1-3";
-            delete activeTeacherGrades[oldName];
-            activeTeachers[idx] = newName;
-            input.dataset.oldname = newName;
-          }
-        });
-
-        // Collect latest cell inputs from table before saving
-        container.querySelectorAll('.grid-cell-input').forEach(input => {
-          const tIdx = parseInt(input.dataset.tindex);
-          const pIdx = parseInt(input.dataset.pindex);
-          if (!isNaN(tIdx) && !isNaN(pIdx)) {
-            if (!activeTimetables[selectedDay]) activeTimetables[selectedDay] = [];
-            if (!activeTimetables[selectedDay][tIdx]) activeTimetables[selectedDay][tIdx] = ["", "", "", "", "", "", ""];
-            activeTimetables[selectedDay][tIdx][pIdx] = input.value;
-          }
-        });
+        collectCurrentSheetEdits();
 
         btnSaveAllData.disabled = true;
         btnSaveAllData.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>กำลังบันทึกข้อมูล...</span>`;
         if (window.lucide) window.lucide.createIcons();
 
         try {
-          await saveTeachers(activeTeachers);
-          if (saveTeacherGrades) {
-            await saveTeacherGrades(activeTeacherGrades);
-          }
           if (saveAllTimetables) {
             await saveAllTimetables(activeTimetables, activeTeachers);
           } else {
             await saveDayTimetable(selectedDay, activeTimetables[selectedDay], activeTeachers);
           }
 
-          if (migrateTeacherNameInSubstitutions && Array.isArray(originalTeachersSnapshot) && originalTeachersSnapshot.length === activeTeachers.length) {
-            for (let i = 0; i < activeTeachers.length; i++) {
-              const oldN = String(originalTeachersSnapshot[i] || '').trim();
-              const newN = String(activeTeachers[i] || '').trim();
-              if (oldN && newN && oldN !== newN) {
-                await migrateTeacherNameInSubstitutions(oldN, newN);
-              }
-            }
-            if (getSubstitutions) {
-              activeSubstitutions = (await getSubstitutions()) || activeSubstitutions;
-            }
-          }
-          
           isSheetEditMode = false;
           originalTimetablesSnapshot = null;
           originalTeachersSnapshot = null;
           renderSpreadsheetTab(container);
 
-          if (global.TeachApp && global.TeachApp.showToast) {
-            global.TeachApp.showToast("บันทึกข้อมูลตารางสอนเรียบร้อยแล้ว", "success");
-          }
+          showToastMsg("บันทึกข้อมูลตารางสอนทั้ง 5 วันเรียบร้อยแล้ว", "success");
         } catch (e) {
           btnSaveAllData.disabled = false;
           btnSaveAllData.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>บันทึกข้อมูล</span>`;
           if (window.lucide) window.lucide.createIcons();
-          if (global.TeachApp && global.TeachApp.showToast) {
-            global.TeachApp.showToast("เกิดข้อผิดพลาดในการบันทึก: " + e.message, "error");
-          }
+          showToastMsg("เกิดข้อผิดพลาดในการบันทึก: " + e.message, "error");
         }
       });
     }
@@ -1730,12 +1909,22 @@
       });
     }
 
+    function syncDraftTeacherInputs() {
+      if (!isTeachersEditMode) return;
+      container.querySelectorAll('.teacher-name-periods-input').forEach(input => {
+        const idx = parseInt(input.dataset.index);
+        if (!isNaN(idx)) {
+          draftTeacherNames[idx] = input.value;
+        }
+      });
+    }
+
     const searchLower = teacherSearchQuery.trim().toLowerCase();
     const visibleTeachers = activeTeachers
       .map((name, origIdx) => ({ name, origIdx }))
       .filter(item => {
         if (teacherFilterGrade !== 'ALL') {
-          const g = activeTeacherGrades[item.name] || 'ป.1-3';
+          const g = resolveTeacherGrade(item.name);
           if (g !== teacherFilterGrade) return false;
         }
         return true;
@@ -1833,22 +2022,43 @@
                 </span>
               </h3>
               <p class="text-xs text-slate-500 mt-0.5">
-                กำหนดช่วงชั้น (อนุบาล, ป.1-3, ป.4-6, ม.1-3, ม.4-6) เพื่อเติมแถบสีแยกกลุ่มในหน้า <strong>ตารางสอน</strong> อัตโนมัติ
+                ศูนย์กลางจัดการ<strong>รายชื่อครูและช่วงชั้น</strong> — เมื่อบันทึก ระบบจะอัปเดตทั้งตารางสอน 5 วัน (จันทร์–ศุกร์) และประวัติสอนแทนพร้อมกัน
               </p>
             </div>
 
-            <div class="flex items-center gap-2">
-              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl shadow-sm">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>บันทึกอัตโนมัติ Real-time</span>
-              </span>
-              <button type="button" id="btn-add-teacher-periods-tab"
-                class="btn-press hover-lift-sm px-3.5 py-2 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 text-xs font-bold rounded-xl border border-slate-200/90 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm">
-                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                <span>เพิ่มคุณครู</span>
-              </button>
+            <div class="flex flex-wrap items-center gap-2">
+              ${isTeachersEditMode ? `
+                <button type="button" id="btn-save-teachers-edit"
+                  class="btn-press hover-lift-sm px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold rounded-xl shadow-md shadow-emerald-500/25 ring-2 ring-emerald-400 transition-all flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span>บันทึก &amp; ซิงค์ทุกจุด</span>
+                </button>
+                <button type="button" id="btn-cancel-teachers-edit"
+                  class="btn-press hover-lift-sm px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-xl border border-slate-300 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                  <span>ยกเลิก</span>
+                </button>
+              ` : `
+                <button type="button" id="btn-toggle-edit-teachers"
+                  class="btn-press hover-lift-sm px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  <span>แก้ไขรายชื่อครู</span>
+                </button>
+                <button type="button" id="btn-add-teacher-periods-tab"
+                  class="btn-press hover-lift-sm px-3.5 py-2 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 text-xs font-bold rounded-xl border border-slate-200/90 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm">
+                  <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                  <span>เพิ่มคุณครู</span>
+                </button>
+              `}
             </div>
           </div>
+
+          ${isTeachersEditMode ? `
+            <div class="p-3 rounded-xl bg-amber-50/90 border-2 border-amber-300 text-xs text-amber-950 flex items-center gap-2 shadow-sm">
+              <span class="p-1.5 rounded-lg bg-amber-200 text-amber-900 shrink-0"><i data-lucide="edit-3" class="w-4 h-4"></i></span>
+              <span><strong>โหมดแก้ไขรายชื่อครูเปิดอยู่ (ล็อคการสลับแท็บชั่วคราว):</strong> แก้ชื่อเสร็จแล้วกด <strong>"บันทึก &amp; ซิงค์ทุกจุด"</strong> ระบบจะตรวจชื่อซ้ำและซิงค์เข้าตารางสอนทั้ง 5 วันและประวัติให้อัตโนมัติ</span>
+            </div>
+          ` : ''}
 
           <!-- Filter & Search Controls (รวมเป็นบรรทัดเดียว กระชับ ไม่เปลืองบรรทัด) -->
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-2 bg-slate-50/80 rounded-xl border border-slate-200/70">
@@ -1858,7 +2068,7 @@
                 ทั้งหมด (${activeTeachers.length})
               </button>
               ${(GRADE_BANDS || []).map(b => {
-                const count = activeTeachers.filter(t => (activeTeacherGrades[t] || 'ป.1-3') === b.key).length;
+                const count = activeTeachers.filter(t => resolveTeacherGrade(t) === b.key).length;
                 const isActive = teacherFilterGrade === b.key;
                 return `
                   <button type="button" 
@@ -1900,13 +2110,14 @@
                   </tr>
                 ` : visibleTeachers.map((item) => {
                   const { name: teacherName, origIdx } = item;
-                  const grade = activeTeacherGrades[teacherName] || 'ป.1-3';
+                  const draftVal = Object.prototype.hasOwnProperty.call(draftTeacherNames, origIdx) ? draftTeacherNames[origIdx] : teacherName;
+                  const grade = resolveTeacherGrade(teacherName);
                   const band = (GRADE_BANDS || []).find(b => b.key === grade) || (GRADE_BANDS && GRADE_BANDS[0]) || { 
                     key: 'ป.1-3', label: 'ป.1-3 (เขียวพาสเทล)', badgeClass: 'bg-emerald-200/90 text-emerald-950 border-emerald-300', 
                     dotClass: 'bg-emerald-500', borderClass: 'border-l-emerald-500', cellBg: 'bg-emerald-50', rowHover: 'hover:bg-emerald-100/80', textClass: 'text-emerald-950' 
                   };
 
-                  const matchesSearch = !searchLower || teacherName.toLowerCase().includes(searchLower);
+                  const matchesSearch = !searchLower || String(draftVal || '').toLowerCase().includes(searchLower);
                   return `
                     <tr class="admin-teacher-period-row ${band.cellBg}/70 ${band.rowHover} transition-all ${band.borderClass} border-l-4" style="${matchesSearch ? '' : 'display: none;'}">
                       <td class="text-center font-bold ${band.textClass} py-2.5 px-3">
@@ -1917,9 +2128,16 @@
                           <span class="w-6 h-6 rounded-lg ${band.badgeClass} font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
                             ${origIdx + 1}
                           </span>
-                          <input type="text" value="${escapeAttr(teacherName)}" 
-                            class="teacher-name-periods-input w-full max-w-sm bg-transparent hover:bg-white/40 focus:bg-white border border-transparent focus:border-indigo-400 rounded-lg px-2 py-1 font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-100 transition-all"
-                            data-index="${origIdx}" data-oldname="${escapeAttr(teacherName)}">
+                          ${isTeachersEditMode ? `
+                            <input type="text" value="${escapeAttr(draftVal)}" 
+                              class="teacher-name-periods-input w-full max-w-sm bg-white border border-indigo-300 focus:border-indigo-500 rounded-lg px-2.5 py-1 font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-100 transition-all shadow-sm"
+                              data-index="${origIdx}" data-oldname="${escapeAttr(teacherName)}">
+                          ` : `
+                            <button type="button" class="teacher-view-name-btn text-left font-bold text-slate-800 hover:text-indigo-700 px-2 py-1 rounded-lg hover:bg-white/60 transition-all cursor-pointer"
+                              data-index="${origIdx}" title="คลิกเพื่อเข้าสู่โหมดแก้ไขรายชื่อครู">
+                              ${escapeAttr(teacherName)}
+                            </button>
+                          `}
                         </div>
                       </td>
                       <td class="py-2.5 px-4">
@@ -1928,7 +2146,8 @@
                             const isSelected = grade === b.key;
                             return `
                               <button type="button" 
-                                class="btn-select-grade-band px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${isSelected ? b.badgeClass + ' shadow-sm ring-2 ring-indigo-500/30 scale-105 font-black' : 'bg-white/80 text-slate-600 hover:bg-white border border-slate-200/60'}"
+                                ${isTeachersEditMode ? 'disabled' : ''}
+                                class="btn-select-grade-band px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${isTeachersEditMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} ${isSelected ? b.badgeClass + ' shadow-sm ring-2 ring-indigo-500/30 scale-105 font-black' : 'bg-white/80 text-slate-600 hover:bg-white border border-slate-200/60'}"
                                 data-teacher="${escapeAttr(teacherName)}" data-grade="${escapeAttr(b.key)}" data-index="${origIdx}">
                                 ${escapeAttr(b.key)}
                               </button>
@@ -1943,7 +2162,7 @@
                         </span>
                       </td>
                       <td class="text-center py-2.5 px-3">
-                        <button type="button" class="btn-delete-teacher-periods text-slate-300 hover:text-rose-600 p-1 cursor-pointer transition-colors"
+                        <button type="button" ${isTeachersEditMode ? 'disabled' : ''} class="btn-delete-teacher-periods text-slate-300 hover:text-rose-600 p-1 transition-colors ${isTeachersEditMode ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}"
                           data-index="${origIdx}" data-name="${escapeAttr(teacherName)}" title="ลบคุณครูท่านนี้">
                           <i data-lucide="trash" class="w-4 h-4"></i>
                         </button>
@@ -1980,6 +2199,7 @@
     container.querySelectorAll('.period-break-check').forEach(check => {
       check.addEventListener('change', (e) => {
         syncInputsToActivePeriods();
+        syncDraftTeacherInputs();
         const idx = parseInt(e.target.dataset.index);
         activePeriods[idx].isBreak = e.target.checked;
         renderPeriodsTab(container);
@@ -2022,17 +2242,26 @@
     // Teacher Grade Band Pill Selector
     container.querySelectorAll('.btn-select-grade-band').forEach(btn => {
       btn.addEventListener('click', async (e) => {
+        if (isTeachersEditMode) {
+          showToastMsg("กรุณาบันทึกหรือยกเลิกการแก้ไขรายชื่อครูก่อนเปลี่ยนช่วงชั้น", "error");
+          return;
+        }
+        syncInputsToActivePeriods();
         const teacherName = e.currentTarget.dataset.teacher;
         const newGrade = e.currentTarget.dataset.grade;
+        const prevGrade = activeTeacherGrades[teacherName];
         activeTeacherGrades[teacherName] = newGrade;
-        if (saveTeacherGrades) {
-          try {
+        try {
+          if (saveTeacherGrades) {
             await saveTeacherGrades(activeTeacherGrades);
-          } catch(err){}
-        }
-        renderPeriodsTab(container);
-        if (global.TeachApp && global.TeachApp.showToast) {
-          global.TeachApp.showToast(`กำหนด ${teacherName} เป็นช่วงชั้น ${newGrade} แล้ว`, "success");
+          }
+          renderPeriodsTab(container);
+          showToastMsg(`กำหนด ${teacherName} เป็นช่วงชั้น ${newGrade} แล้ว`, "success");
+        } catch (err) {
+          if (prevGrade !== undefined) activeTeacherGrades[teacherName] = prevGrade;
+          else delete activeTeacherGrades[teacherName];
+          renderPeriodsTab(container);
+          showToastMsg("บันทึกช่วงชั้นไม่สำเร็จ: " + (err.message || err), "error");
         }
       });
     });
@@ -2040,12 +2269,14 @@
     // Filter teacher grade buttons
     container.querySelectorAll('.teacher-grade-filter-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
+        syncInputsToActivePeriods();
+        syncDraftTeacherInputs();
         teacherFilterGrade = e.currentTarget.dataset.grade;
         renderPeriodsTab(container);
       });
     });
 
-    // Search teacher input (filter rows in-place without destroying input focus or losing rows on re-render)
+    // Search teacher input
     const searchInput = container.querySelector('#admin-teacher-search-input');
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
@@ -2054,10 +2285,153 @@
         const rows = container.querySelectorAll('tbody tr.admin-teacher-period-row');
         rows.forEach(tr => {
           const nameInput = tr.querySelector('.teacher-name-periods-input');
-          if (!nameInput) return;
-          const tName = (nameInput.value || '').toLowerCase();
+          const nameBtn = tr.querySelector('.teacher-view-name-btn');
+          const tName = ((nameInput && nameInput.value) || (nameBtn && nameBtn.textContent) || '').toLowerCase();
           tr.style.display = (!qLower || tName.includes(qLower)) ? '' : 'none';
         });
+      });
+    }
+
+    const enterTeachersEditMode = (focusIndex = null) => {
+      syncInputsToActivePeriods();
+      originalTeachersPeriodSnapshot = [...activeTeachers];
+      originalGradesPeriodSnapshot = { ...activeTeacherGrades };
+      draftTeacherNames = {};
+      isTeachersEditMode = true;
+      renderPeriodsTab(container);
+      if (focusIndex !== null) {
+        setTimeout(() => {
+          const inp = container.querySelector(`.teacher-name-periods-input[data-index="${focusIndex}"]`);
+          if (inp) {
+            inp.focus();
+            inp.select();
+          }
+        }, 50);
+      }
+    };
+
+    const toggleEditTeachersBtn = container.querySelector('#btn-toggle-edit-teachers');
+    if (toggleEditTeachersBtn) {
+      toggleEditTeachersBtn.addEventListener('click', () => enterTeachersEditMode());
+    }
+
+    container.querySelectorAll('.teacher-view-name-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        enterTeachersEditMode(e.currentTarget.dataset.index);
+      });
+    });
+
+    container.querySelectorAll('.teacher-name-periods-input').forEach(input => {
+      input.addEventListener('input', (e) => {
+        const idx = parseInt(e.target.dataset.index);
+        if (!isNaN(idx)) draftTeacherNames[idx] = e.target.value;
+      });
+    });
+
+    const cancelTeachersEditBtn = container.querySelector('#btn-cancel-teachers-edit');
+    if (cancelTeachersEditBtn) {
+      cancelTeachersEditBtn.addEventListener('click', () => {
+        syncInputsToActivePeriods();
+        if (originalTeachersPeriodSnapshot) activeTeachers = [...originalTeachersPeriodSnapshot];
+        if (originalGradesPeriodSnapshot) activeTeacherGrades = { ...originalGradesPeriodSnapshot };
+        isTeachersEditMode = false;
+        draftTeacherNames = {};
+        originalTeachersPeriodSnapshot = null;
+        originalGradesPeriodSnapshot = null;
+        renderPeriodsTab(container);
+        showToastMsg("ยกเลิกการแก้ไขรายชื่อครูแล้ว", "info");
+      });
+    }
+
+    const saveTeachersEditBtn = container.querySelector('#btn-save-teachers-edit');
+    if (saveTeachersEditBtn) {
+      saveTeachersEditBtn.addEventListener('click', async () => {
+        syncInputsToActivePeriods();
+        syncDraftTeacherInputs();
+
+        const baseTeachers = originalTeachersPeriodSnapshot || activeTeachers;
+        const baseGrades = originalGradesPeriodSnapshot || activeTeacherGrades;
+        const nextTeachers = [];
+        const seenNorm = new Set();
+        const renames = [];
+
+        for (let i = 0; i < baseTeachers.length; i++) {
+          const oldName = baseTeachers[i];
+          const hasDraft = Object.prototype.hasOwnProperty.call(draftTeacherNames, i);
+          const candidate = hasDraft ? String(draftTeacherNames[i] || '').trim().replace(/\s+/g, ' ') : oldName;
+
+          if (!candidate) {
+            showToastMsg(`ชื่อคุณครูแถวที่ ${i + 1} ห้ามว่างเปล่า`, "error");
+            return;
+          }
+          const norm = normalizeName(candidate);
+          if (seenNorm.has(norm)) {
+            showToastMsg(`พบชื่อคุณครูซ้ำกัน: "${candidate}" กรุณาแก้ไขก่อนบันทึก`, "error");
+            return;
+          }
+          seenNorm.add(norm);
+          nextTeachers.push(candidate);
+          if (candidate !== oldName) {
+            renames.push({ oldName, newName: candidate });
+          }
+        }
+
+        if (renames.length === 0) {
+          isTeachersEditMode = false;
+          draftTeacherNames = {};
+          originalTeachersPeriodSnapshot = null;
+          originalGradesPeriodSnapshot = null;
+          renderPeriodsTab(container);
+          showToastMsg("ไม่มีรายชื่อที่เปลี่ยนแปลง", "info");
+          return;
+        }
+
+        const nextGrades = { ...baseGrades };
+        renames.forEach(({ oldName, newName }) => {
+          const prevG = nextGrades[oldName] || resolveTeacherGrade(oldName);
+          delete nextGrades[oldName];
+          nextGrades[newName] = prevG;
+        });
+
+        saveTeachersEditBtn.disabled = true;
+        saveTeachersEditBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>กำลังซิงค์ทุกจุด...</span>`;
+        if (window.lucide) window.lucide.createIcons();
+
+        try {
+          const prevTeachersCopy = [...activeTeachers];
+          const prevGradesCopy = { ...activeTeacherGrades };
+          activeTeachers = nextTeachers;
+          activeTeacherGrades = nextGrades;
+
+          try {
+            await saveTeacherRosterAndTimetables();
+          } catch (batchErr) {
+            activeTeachers = prevTeachersCopy;
+            activeTeacherGrades = prevGradesCopy;
+            throw batchErr;
+          }
+
+          if (migrateTeacherNameInSubstitutions) {
+            for (const { oldName, newName } of renames) {
+              await migrateTeacherNameInSubstitutions(oldName, newName);
+            }
+            if (getSubstitutions) {
+              activeSubstitutions = (await getSubstitutions()) || activeSubstitutions;
+            }
+          }
+
+          isTeachersEditMode = false;
+          draftTeacherNames = {};
+          originalTeachersPeriodSnapshot = null;
+          originalGradesPeriodSnapshot = null;
+          renderPeriodsTab(container);
+          showToastMsg(`บันทึกและซิงค์รายชื่อ ${renames.length} รายการครบทั้ง 5 วันและประวัติแล้ว`, "success");
+        } catch (err) {
+          saveTeachersEditBtn.disabled = false;
+          saveTeachersEditBtn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>บันทึก &amp; ซิงค์ทุกจุด</span>`;
+          if (window.lucide) window.lucide.createIcons();
+          showToastMsg("บันทึกรายชื่อไม่สำเร็จ: " + (err.message || err), "error");
+        }
       });
     }
 
@@ -2065,9 +2439,19 @@
     const btnAddTeacher = container.querySelector('#btn-add-teacher-periods-tab');
     if (btnAddTeacher) {
       btnAddTeacher.addEventListener('click', async () => {
+        syncInputsToActivePeriods();
         const newName = prompt("กรุณาระบุชื่อ-นามสกุลของคุณครูท่านใหม่:");
         if (newName && newName.trim()) {
-          const trimmed = newName.trim();
+          const trimmed = newName.trim().replace(/\s+/g, ' ');
+          const norm = normalizeName(trimmed);
+          if (activeTeachers.some(t => normalizeName(t) === norm)) {
+            showToastMsg(`มีชื่อคุณครู "${trimmed}" อยู่ในระบบแล้ว`, "error");
+            return;
+          }
+          const prevTeachers = [...activeTeachers];
+          const prevGrades = { ...activeTeacherGrades };
+          const prevTimetables = JSON.parse(JSON.stringify(activeTimetables || {}));
+
           activeTeachers.push(trimmed);
           activeTeacherGrades[trimmed] = teacherFilterGrade !== 'ALL' ? teacherFilterGrade : 'ป.1-3';
           const daysList = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์"];
@@ -2075,69 +2459,52 @@
             if (!activeTimetables[d]) activeTimetables[d] = [];
             activeTimetables[d].push(["", "", "", "", "", "", ""]);
           });
-          await saveTeachers(activeTeachers);
-          if (saveTeacherGrades) await saveTeacherGrades(activeTeacherGrades);
-          if (saveAllTimetables) await saveAllTimetables(activeTimetables, activeTeachers);
-          renderPeriodsTab(container);
-          if (global.TeachApp && global.TeachApp.showToast) {
-            global.TeachApp.showToast(`เพิ่มคุณครู "${trimmed}" เรียบร้อยแล้ว`, "success");
+
+          try {
+            await saveTeacherRosterAndTimetables();
+            renderPeriodsTab(container);
+            showToastMsg(`เพิ่มคุณครู "${trimmed}" และซิงค์ตารางทั้ง 5 วันแล้ว`, "success");
+          } catch (err) {
+            activeTeachers = prevTeachers;
+            activeTeacherGrades = prevGrades;
+            activeTimetables = prevTimetables;
+            renderPeriodsTab(container);
+            showRosterSaveResult(err);
           }
         }
       });
     }
 
-    // Rename Teacher in Periods Tab
-    container.querySelectorAll('.teacher-name-periods-input').forEach(input => {
-      input.addEventListener('change', async (e) => {
-        const idx = parseInt(e.target.dataset.index);
-        const oldName = e.target.dataset.oldname || activeTeachers[idx];
-        const newName = e.target.value.trim();
-        if (newName && newName !== oldName) {
-          try {
-            activeTeacherGrades[newName] = activeTeacherGrades[oldName] || "ป.1-3";
-            delete activeTeacherGrades[oldName];
-            activeTeachers[idx] = newName;
-            await saveTeachers(activeTeachers);
-            if (saveTeacherGrades) await saveTeacherGrades(activeTeacherGrades);
-            if (saveAllTimetables) await saveAllTimetables(activeTimetables, activeTeachers);
-            if (migrateTeacherNameInSubstitutions) {
-              await migrateTeacherNameInSubstitutions(oldName, newName);
-              if (getSubstitutions) {
-                activeSubstitutions = (await getSubstitutions()) || activeSubstitutions;
-              }
-            }
-            renderPeriodsTab(container);
-            if (global.TeachApp && global.TeachApp.showToast) {
-              global.TeachApp.showToast(`เปลี่ยนชื่อเป็น "${newName}" และอัปเดตประวัติเรียบร้อยแล้ว`, "success");
-            }
-          } catch (err) {
-            if (global.TeachApp && global.TeachApp.showToast) {
-              global.TeachApp.showToast("เปลี่ยนชื่อไม่สำเร็จ: " + (err.message || err), "error");
-            }
-          }
-        }
-      });
-    });
-
     // Delete Teacher from Periods Tab
     container.querySelectorAll('.btn-delete-teacher-periods').forEach(btn => {
       btn.addEventListener('click', async (e) => {
+        if (isTeachersEditMode) return;
+        syncInputsToActivePeriods();
         const idx = parseInt(e.currentTarget.dataset.index);
         const name = e.currentTarget.dataset.name;
 
         const doDelete = async () => {
+          const prevTeachers = [...activeTeachers];
+          const prevGrades = { ...activeTeacherGrades };
+          const prevTimetables = JSON.parse(JSON.stringify(activeTimetables || {}));
+
           delete activeTeacherGrades[name];
           activeTeachers.splice(idx, 1);
           const daysList = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์"];
           daysList.forEach(d => {
             if (activeTimetables[d]) activeTimetables[d].splice(idx, 1);
           });
-          await saveTeachers(activeTeachers);
-          if (saveTeacherGrades) await saveTeacherGrades(activeTeacherGrades);
-          if (saveAllTimetables) await saveAllTimetables(activeTimetables, activeTeachers);
-          renderPeriodsTab(container);
-          if (global.TeachApp && global.TeachApp.showToast) {
-            global.TeachApp.showToast(`ลบคุณครู "${name}" เรียบร้อยแล้ว`, "info");
+
+          try {
+            await saveTeacherRosterAndTimetables();
+            renderPeriodsTab(container);
+            showToastMsg(`ลบคุณครู "${name}" และซิงค์ตารางทั้ง 5 วันแล้ว`, "info");
+          } catch (err) {
+            activeTeachers = prevTeachers;
+            activeTeacherGrades = prevGrades;
+            activeTimetables = prevTimetables;
+            renderPeriodsTab(container);
+            showRosterSaveResult(err);
           }
         };
 
@@ -2149,7 +2516,7 @@
             detailHtml: `
               <div class="flex items-center gap-2 mb-2 font-bold text-slate-800 text-sm">
                 <i data-lucide="user-minus" class="w-4 h-4 text-rose-500"></i>
-                <span>ต้องการลบคุณครู: <span class="text-rose-600 font-black">${name}</span></span>
+                <span>ต้องการลบคุณครู: <span class="text-rose-600 font-black">${escapeAttr(name)}</span></span>
               </div>
               <div class="text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl border border-rose-200/80 leading-relaxed">
                 ⚠️ การลบจะนำชื่อคุณครู ข้อมูลช่วงชั้น และตารางสอนทั้งหมดของคุณครูท่านนี้ออกจากระบบทันที
@@ -3698,15 +4065,41 @@
     // Render table body & foot
     renderTeachingLoadTableBody(container, stats);
 
-    // Live refresh substitutions from database
-    if (getSubstitutions) {
-      getSubstitutions().then(subs => {
-        if (subs && Array.isArray(subs)) {
-          activeSubstitutions = subs;
-          renderTeachingLoadTableBody(container, stats);
-        }
-      }).catch(err => console.warn(err));
-    }
+    // Live refresh teachers, grades, timetables, calendar, and substitutions from database
+    Promise.all([
+      getTeachers ? getTeachers().catch(() => null) : Promise.resolve(null),
+      getTeacherGrades ? getTeacherGrades().catch(() => null) : Promise.resolve(null),
+      getAllTimetables ? getAllTimetables().catch(() => null) : Promise.resolve(null),
+      getAcademicCalendar ? getAcademicCalendar().catch(() => null) : Promise.resolve(null),
+      getSubstitutions ? getSubstitutions().catch(() => null) : Promise.resolve(null)
+    ]).then(([teachers, grades, timetables, calendar, subs]) => {
+      let updated = false;
+      if (Array.isArray(teachers) && teachers.length > 0 && JSON.stringify(teachers) !== JSON.stringify(activeTeachers)) {
+        activeTeachers = teachers;
+        updated = true;
+      }
+      if (grades && typeof grades === 'object' && JSON.stringify(grades) !== JSON.stringify(activeTeacherGrades)) {
+        activeTeacherGrades = grades;
+        updated = true;
+      }
+      if (timetables && typeof timetables === 'object' && JSON.stringify(timetables) !== JSON.stringify(activeTimetables)) {
+        activeTimetables = timetables;
+        updated = true;
+      }
+      if (calendar && typeof calendar === 'object' && JSON.stringify(calendar) !== JSON.stringify(activeCalendar)) {
+        activeCalendar = calendar;
+        if (!activeCalendar.holidays) activeCalendar.holidays = [];
+        updated = true;
+      }
+      if (Array.isArray(subs) && JSON.stringify(subs) !== JSON.stringify(activeSubstitutions)) {
+        activeSubstitutions = subs;
+        updated = true;
+      }
+      if (updated && activeAdminTab === 'teaching-load') {
+        const refreshedStats = computeCalendarStats(activeCalendar || DEFAULT_ACADEMIC_CALENDAR);
+        renderTeachingLoadTableBody(container, refreshedStats);
+      }
+    }).catch(err => console.warn(err));
 
     // Wire Events in Teaching Load Tab
     const btnGotoCal = document.getElementById('btn-goto-calendar-from-load');
@@ -4104,6 +4497,7 @@
   }
 
   global.TeachAdmin = {
-    initAdminPage
+    initAdminPage,
+    guardLeaveAdminTab: guardCrossTabEdit
   };
 })(typeof window !== 'undefined' ? window : this);

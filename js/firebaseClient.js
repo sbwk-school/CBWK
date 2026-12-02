@@ -599,7 +599,14 @@
               } else {
                 alignedResult[d] = refList.map((tName, i) => {
                   const norm = normalizeTeacherName(tName);
-                  return byName[d][norm] || (sanitizedResult[d] && sanitizedResult[d][i]) || ["", "", "", "", "", "", ""];
+                  if (Object.prototype.hasOwnProperty.call(byName[d], norm)) {
+                    return byName[d][norm];
+                  }
+                  const slotOwnerNorm = normalizeTeacherName(dTeachers[i]);
+                  if ((!slotOwnerNorm || slotOwnerNorm === norm) && sanitizedResult[d] && sanitizedResult[d][i]) {
+                    return sanitizedResult[d][i];
+                  }
+                  return ["", "", "", "", "", "", ""];
                 });
               }
             });
@@ -657,75 +664,123 @@
     return JSON.parse(JSON.stringify(INITIAL_TIMETABLES));
   }
 
+  function buildTimetableDocPayload(dayGrid, teacherList, ts) {
+    const grid = Array.isArray(dayGrid) ? dayGrid : [];
+    const teachers = Array.isArray(teacherList) ? teacherList : [];
+    const rows = grid.map((p, idx) => ({
+      teacher: teachers[idx] || '',
+      p1: (p && p[0]) || "",
+      p2: (p && p[1]) || "",
+      p3: (p && p[2]) || "",
+      p4: (p && p[3]) || "",
+      p5: (p && p[4]) || "",
+      p6: (p && p[5]) || "",
+      p7: (p && p[6]) || ""
+    }));
+    return {
+      rows,
+      gridJson: JSON.stringify(grid),
+      teachers,
+      updatedAt: ts
+    };
+  }
+
+  function cacheTimetableStateLocal(timetablesMap, teacherList) {
+    try { localStorage.setItem(STORAGE_KEYS.TIMETABLES, JSON.stringify(timetablesMap)); } catch (e) {}
+    if (Array.isArray(teacherList) && teacherList.length > 0) {
+      cacheTimetablesByNameLocal(buildTimetablesByNameMap(timetablesMap, teacherList));
+    }
+  }
+
+  async function resolveEffectiveTeachers(teacherList) {
+    if (Array.isArray(teacherList) && teacherList.length > 0) return teacherList;
+    try {
+      const fetched = await getTeachers();
+      if (Array.isArray(fetched) && fetched.length > 0) return fetched;
+    } catch (e) {}
+    return [...TEACHER_NAMES];
+  }
+
   async function saveDayTimetable(day, dayGrid, teacherList) {
     const all = await getAllTimetables();
     all[day] = dayGrid;
-    try { localStorage.setItem(STORAGE_KEYS.TIMETABLES, JSON.stringify(all)); } catch (e) {}
-    if (Array.isArray(teacherList) && teacherList.length > 0) {
-      cacheTimetablesByNameLocal(buildTimetablesByNameMap(all, teacherList));
-    }
+    const effectiveTeachers = await resolveEffectiveTeachers(teacherList);
 
     if (firestoreDb) {
       try {
-        // แปลงตาราง 2D ให้เป็น array of objects เพื่อรองรับข้อจำกัดของ Firestore (ไม่รองรับ Nested Array)
-        const rows = dayGrid.map((p, idx) => ({
-          teacher: (teacherList && teacherList[idx]) || '',
-          p1: p[0] || "",
-          p2: p[1] || "",
-          p3: p[2] || "",
-          p4: p[3] || "",
-          p5: p[4] || "",
-          p6: p[5] || "",
-          p7: p[6] || ""
-        }));
-
-        await firestoreDb.collection('timetables').doc(day).set({
-          rows: rows,
-          gridJson: JSON.stringify(dayGrid),
-          teachers: teacherList || [],
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
+        const ts = firebase.firestore.FieldValue.serverTimestamp();
+        await firestoreDb.collection('timetables').doc(day).set(
+          buildTimetableDocPayload(dayGrid, effectiveTeachers, ts)
+        );
       } catch (e) {
         console.warn("Firestore save day timetable error:", e);
         throw new Error("บันทึกลง Firebase ไม่สำเร็จ: " + e.message);
       }
     }
+
+    cacheTimetableStateLocal(all, effectiveTeachers);
   }
 
   async function saveAllTimetables(timetablesMap, teacherList) {
-    try { localStorage.setItem(STORAGE_KEYS.TIMETABLES, JSON.stringify(timetablesMap)); } catch (e) {}
-    if (Array.isArray(teacherList) && teacherList.length > 0) {
-      cacheTimetablesByNameLocal(buildTimetablesByNameMap(timetablesMap, teacherList));
-    }
+    const effectiveTeachers = await resolveEffectiveTeachers(teacherList);
+    const days = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์"];
 
     if (firestoreDb) {
       try {
-        const days = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์"];
-        for (const day of days) {
-          const dayGrid = timetablesMap[day] || [];
-          const rows = dayGrid.map((p, idx) => ({
-            teacher: (teacherList && teacherList[idx]) || '',
-            p1: p[0] || "",
-            p2: p[1] || "",
-            p3: p[2] || "",
-            p4: p[3] || "",
-            p5: p[4] || "",
-            p6: p[5] || "",
-            p7: p[6] || ""
-          }));
-
-          await firestoreDb.collection('timetables').doc(day).set({
-            rows: rows,
-            gridJson: JSON.stringify(dayGrid),
-            teachers: teacherList || [],
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-        }
+        const ts = firebase.firestore.FieldValue.serverTimestamp();
+        const batch = firestoreDb.batch();
+        days.forEach(day => {
+          const dayGrid = (timetablesMap && timetablesMap[day]) || [];
+          const ref = firestoreDb.collection('timetables').doc(day);
+          batch.set(ref, buildTimetableDocPayload(dayGrid, effectiveTeachers, ts));
+        });
+        await batch.commit();
       } catch (e) {
         console.warn("Firestore save all timetables error:", e);
         throw new Error("บันทึกตารางสอนลง Firebase ไม่สำเร็จ: " + e.message);
       }
     }
+
+    cacheTimetableStateLocal(timetablesMap, effectiveTeachers);
+    return true;
+  }
+
+  async function saveRosterAndTimetablesBatch(teachersList, gradesMap, timetablesMap) {
+    if (!Array.isArray(teachersList)) {
+      throw new Error("ข้อมูลรายชื่อครูไม่ถูกต้อง");
+    }
+    const cleanTeachers = [...teachersList];
+    const cleanGrades = { ...(gradesMap || {}) };
+    const cleanTimetables = timetablesMap || {};
+    const days = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์"];
+
+    if (firestoreDb) {
+      try {
+        const ts = firebase.firestore.FieldValue.serverTimestamp();
+        const batch = firestoreDb.batch();
+
+        batch.set(firestoreDb.collection('teachers').doc('list'), {
+          names: cleanTeachers,
+          grades: cleanGrades,
+          updatedAt: ts
+        }, { merge: true });
+
+        days.forEach(day => {
+          const dayGrid = cleanTimetables[day] || [];
+          const ref = firestoreDb.collection('timetables').doc(day);
+          batch.set(ref, buildTimetableDocPayload(dayGrid, cleanTeachers, ts));
+        });
+
+        await batch.commit();
+      } catch (e) {
+        console.warn("Firestore batch save roster & timetables error:", e);
+        throw new Error("บันทึกรายชื่อครูและตารางสอนทั้ง 5 วันไม่สำเร็จ (ยกเลิกทั้งหมดเพื่อป้องกันข้อมูลเพี้ยน): " + (e.message || e));
+      }
+    }
+
+    try { localStorage.setItem(STORAGE_KEYS.TEACHERS, JSON.stringify(cleanTeachers)); } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEYS.TEACHER_GRADES, JSON.stringify(cleanGrades)); } catch (e) {}
+    cacheTimetableStateLocal(cleanTimetables, cleanTeachers);
     return true;
   }
 
@@ -1078,71 +1133,64 @@
   async function migrateTeacherNameInSubstitutions(oldName, newName) {
     const cleanOld = String(oldName || '').trim();
     const cleanNew = String(newName || '').trim();
+    const normOld = normalizeTeacherName(cleanOld);
     if (!cleanOld || !cleanNew || cleanOld === cleanNew) return 0;
 
     let updatedCount = 0;
 
     if (firestoreDb) {
       try {
-        const [absentSnap, subSnap] = await Promise.all([
-          firestoreDb.collection('substitutions').where('absentTeacher', '==', cleanOld).get(),
-          firestoreDb.collection('substitutions').where('substituteTeacher', '==', cleanOld).get()
-        ]);
+        // อ่านประวัติทั้งหมดเพื่อจับคู่ทั้งตัวสะกดตรงและตัวสะกดที่ต่างเฉพาะจำนวนช่องว่าง
+        const allSnap = await firestoreDb.collection('substitutions').get();
+        const serverTs = (typeof firebase !== 'undefined' && firebase.firestore && firebase.firestore.FieldValue)
+          ? firebase.firestore.FieldValue.serverTimestamp()
+          : new Date();
+        const ops = [];
 
-        const docMap = new Map();
-        absentSnap.forEach(doc => docMap.set(doc.id, { ref: doc.ref, data: doc.data() || {} }));
-        subSnap.forEach(doc => {
-          if (!docMap.has(doc.id)) docMap.set(doc.id, { ref: doc.ref, data: doc.data() || {} });
+        allSnap.forEach(doc => {
+          const data = doc.data() || {};
+          const rawAbs = String(data.absentTeacher || '').trim();
+          const rawSub = String(data.substituteTeacher || '').trim();
+          const wasAbsent = rawAbs !== cleanNew && (rawAbs === cleanOld || (normOld && normalizeTeacherName(rawAbs) === normOld));
+          const wasSub = rawSub !== cleanNew && (rawSub === cleanOld || (normOld && normalizeTeacherName(rawSub) === normOld));
+          if (!wasAbsent && !wasSub) return;
+
+          updatedCount++;
+          if (wasAbsent) {
+            const newId = buildSubstitutionDocId(data.date, cleanNew, data.periodId);
+            const nextData = {
+              ...data,
+              id: newId,
+              absentTeacher: cleanNew,
+              substituteTeacher: wasSub ? cleanNew : (data.substituteTeacher || ''),
+              updatedAt: serverTs
+            };
+            const targetRef = firestoreDb.collection('substitutions').doc(newId);
+            ops.push({ type: 'set', ref: targetRef, data: nextData });
+            if (newId !== doc.id) {
+              ops.push({ type: 'delete', ref: doc.ref });
+            }
+          } else {
+            ops.push({
+              type: 'update',
+              ref: doc.ref,
+              data: {
+                substituteTeacher: cleanNew,
+                updatedAt: serverTs
+              }
+            });
+          }
         });
 
-        if (docMap.size > 0) {
-          const serverTs = (typeof firebase !== 'undefined' && firebase.firestore && firebase.firestore.FieldValue)
-            ? firebase.firestore.FieldValue.serverTimestamp()
-            : new Date();
-          const ops = [];
-
-          docMap.forEach(({ ref, data }, docId) => {
-            const wasAbsent = String(data.absentTeacher || '').trim() === cleanOld;
-            const wasSub = String(data.substituteTeacher || '').trim() === cleanOld;
-            if (!wasAbsent && !wasSub) return;
-
-            updatedCount++;
-            if (wasAbsent) {
-              const newId = buildSubstitutionDocId(data.date, cleanNew, data.periodId);
-              const nextData = {
-                ...data,
-                id: newId,
-                absentTeacher: cleanNew,
-                substituteTeacher: wasSub ? cleanNew : (data.substituteTeacher || ''),
-                updatedAt: serverTs
-              };
-              const targetRef = firestoreDb.collection('substitutions').doc(newId);
-              ops.push({ type: 'set', ref: targetRef, data: nextData });
-              if (newId !== docId) {
-                ops.push({ type: 'delete', ref });
-              }
-            } else {
-              ops.push({
-                type: 'update',
-                ref,
-                data: {
-                  substituteTeacher: cleanNew,
-                  updatedAt: serverTs
-                }
-              });
-            }
+        const CHUNK_SIZE = 450;
+        for (let i = 0; i < ops.length; i += CHUNK_SIZE) {
+          const batch = firestoreDb.batch();
+          ops.slice(i, i + CHUNK_SIZE).forEach(op => {
+            if (op.type === 'delete') batch.delete(op.ref);
+            else if (op.type === 'set') batch.set(op.ref, op.data);
+            else if (op.type === 'update') batch.update(op.ref, op.data);
           });
-
-          const CHUNK_SIZE = 450;
-          for (let i = 0; i < ops.length; i += CHUNK_SIZE) {
-            const batch = firestoreDb.batch();
-            ops.slice(i, i + CHUNK_SIZE).forEach(op => {
-              if (op.type === 'delete') batch.delete(op.ref);
-              else if (op.type === 'set') batch.set(op.ref, op.data);
-              else if (op.type === 'update') batch.update(op.ref, op.data);
-            });
-            await batch.commit();
-          }
+          await batch.commit();
         }
       } catch (e) {
         console.error("Firestore migrate teacher name error:", e);
@@ -1155,8 +1203,10 @@
       let localChanged = false;
       const migrated = current.map(r => {
         if (!r) return r;
-        const wasAbsent = String(r.absentTeacher || '').trim() === cleanOld;
-        const wasSub = String(r.substituteTeacher || '').trim() === cleanOld;
+        const rawAbs = String(r.absentTeacher || '').trim();
+        const rawSub = String(r.substituteTeacher || '').trim();
+        const wasAbsent = rawAbs !== cleanNew && (rawAbs === cleanOld || (normOld && normalizeTeacherName(rawAbs) === normOld));
+        const wasSub = rawSub !== cleanNew && (rawSub === cleanOld || (normOld && normalizeTeacherName(rawSub) === normOld));
         if (!wasAbsent && !wasSub) return r;
         localChanged = true;
         return {
@@ -1210,30 +1260,236 @@
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
 
-    // 4. Timetables (5 days)
+    // 4. Timetables (5 days) via batch write
     const days = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์"];
-    for (const day of days) {
+    const ts = firebase.firestore.FieldValue.serverTimestamp();
+    const batch = firestoreDb.batch();
+    days.forEach(day => {
       const dayGrid = timetables[day] || [];
-      const rows = dayGrid.map((p, idx) => ({
-        teacher: teachers[idx] || '',
-        p1: p[0] || "",
-        p2: p[1] || "",
-        p3: p[2] || "",
-        p4: p[3] || "",
-        p5: p[4] || "",
-        p6: p[5] || "",
-        p7: p[6] || ""
-      }));
+      const ref = firestoreDb.collection('timetables').doc(day);
+      batch.set(ref, buildTimetableDocPayload(dayGrid, teachers, ts));
+    });
+    await batch.commit();
 
-      await firestoreDb.collection('timetables').doc(day).set({
-        rows: rows,
-        gridJson: JSON.stringify(dayGrid),
-        teachers: teachers,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    return true;
+  }
+
+  async function auditDatabaseIntegrity() {
+    const days = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์"];
+    let teachers = [];
+    let grades = {};
+    let dayDocsRaw = {};
+    let subs = [];
+    let source = 'local';
+
+    if (firestoreDb) {
+      source = 'cloud';
+      const [teachersDoc, ttSnap, subsList] = await Promise.all([
+        firestoreDb.collection('teachers').doc('list').get(),
+        firestoreDb.collection('timetables').get(),
+        getSubstitutions()
+      ]);
+      const tData = (teachersDoc && teachersDoc.exists) ? (teachersDoc.data() || {}) : {};
+      teachers = Array.isArray(tData.names) ? tData.names : await getTeachers();
+      grades = tData.grades || await getTeacherGrades();
+      subs = Array.isArray(subsList) ? subsList : [];
+      ttSnap.forEach(doc => {
+        dayDocsRaw[doc.id] = doc.data() || {};
+      });
+    } else {
+      teachers = await getTeachers();
+      grades = await getTeacherGrades();
+      const allTt = await getAllTimetables();
+      subs = await getSubstitutions();
+      days.forEach(d => {
+        const grid = allTt[d] || [];
+        dayDocsRaw[d] = {
+          teachers: [...teachers],
+          rows: grid.map((p, idx) => ({ teacher: teachers[idx] || '' })),
+          gridJson: JSON.stringify(grid)
+        };
       });
     }
 
-    return true;
+    const normTeacherMap = new Map();
+    const duplicateTeachers = [];
+    const missingGrades = [];
+
+    teachers.forEach((name, idx) => {
+      const norm = normalizeTeacherName(name);
+      if (!norm) {
+        duplicateTeachers.push({ index: idx, name, reason: 'ชื่อว่างเปล่า' });
+      } else if (normTeacherMap.has(norm)) {
+        duplicateTeachers.push({ index: idx, name, existing: normTeacherMap.get(norm), reason: 'ชื่อซ้ำกัน' });
+      } else {
+        normTeacherMap.set(norm, name);
+      }
+      if (!grades[name] && !Object.keys(grades).some(k => normalizeTeacherName(k) === norm)) {
+        missingGrades.push(name);
+      }
+    });
+
+    const timetableMismatches = [];
+    const alignedByDay = {};
+    days.forEach(day => {
+      const raw = dayDocsRaw[day];
+      if (!raw) {
+        timetableMismatches.push({ day, reason: 'ไม่พบเอกสารตารางสอนของวันนี้' });
+        return;
+      }
+      let grid = [];
+      if (raw.gridJson) {
+        try { grid = JSON.parse(raw.gridJson); } catch (e) {}
+      } else if (Array.isArray(raw.rows)) {
+        grid = raw.rows.map(r => [r.p1 || "", r.p2 || "", r.p3 || "", r.p4 || "", r.p5 || "", r.p6 || "", r.p7 || ""]);
+      }
+      const dTeachers = Array.isArray(raw.teachers) ? raw.teachers : [];
+      const rowTeachers = Array.isArray(raw.rows) ? raw.rows.map(r => r.teacher || '') : [];
+      alignedByDay[day] = { dTeachers, grid };
+
+      const dayDiffs = [];
+      if (grid.length !== teachers.length) {
+        dayDiffs.push(`จำนวนแถววิชา (${grid.length}) ≠ จำนวนครู (${teachers.length})`);
+      }
+      if (dTeachers.length !== teachers.length) {
+        dayDiffs.push(`ป้ายชื่อแนบท้ายวัน (${dTeachers.length}) ≠ จำนวนครู (${teachers.length})`);
+      }
+      if (rowTeachers.length > 0 && rowTeachers.length !== teachers.length) {
+        dayDiffs.push(`จำนวน rows (${rowTeachers.length}) ≠ จำนวนครู (${teachers.length})`);
+      }
+
+      const maxCheck = Math.min(teachers.length, dTeachers.length);
+      let nameMismatchCount = 0;
+      for (let i = 0; i < maxCheck; i++) {
+        if (normalizeTeacherName(dTeachers[i]) !== normalizeTeacherName(teachers[i])) {
+          nameMismatchCount++;
+        }
+      }
+      if (nameMismatchCount > 0) {
+        dayDiffs.push(`ลำดับชื่อครูไม่ตรงกับรายชื่อกลาง ${nameMismatchCount} ตำแหน่ง`);
+      }
+
+      if (dayDiffs.length > 0) {
+        timetableMismatches.push({ day, reason: dayDiffs.join(', ') });
+      }
+    });
+
+    const orphanSubTeachers = [];
+    const spacingDriftSubs = [];
+    const phantomPeriods = [];
+
+    const ttByDayNorm = {};
+    days.forEach(day => {
+      ttByDayNorm[day] = {};
+      const info = alignedByDay[day];
+      if (!info) return;
+      const tList = info.dTeachers.length > 0 ? info.dTeachers : teachers;
+      info.grid.forEach((row, idx) => {
+        const k = normalizeTeacherName(tList[idx]);
+        if (k) ttByDayNorm[day][k] = row;
+      });
+    });
+
+    subs.forEach(s => {
+      if (!s) return;
+      const absRaw = String(s.absentTeacher || '').trim();
+      const absNorm = normalizeTeacherName(absRaw);
+      const absCanonical = normTeacherMap.get(absNorm);
+      if (!absCanonical) {
+        orphanSubTeachers.push({ id: s.id, date: s.date, role: 'absentTeacher', name: absRaw });
+      } else if (absCanonical !== absRaw) {
+        spacingDriftSubs.push({ id: s.id, date: s.date, role: 'absentTeacher', actual: absRaw, expected: absCanonical });
+      }
+
+      const pId = Number(s.periodId);
+      const rawSub = String(s.substituteTeacher || '').trim();
+      const isRealSub = !s.isSelf && pId > 0 && rawSub && !rawSub.includes('--') && rawSub !== 'ไม่มีผู้สอนแทน' && rawSub !== 'ติดสอน';
+      if (isRealSub) {
+        const subNorm = normalizeTeacherName(rawSub);
+        const subCanonical = normTeacherMap.get(subNorm);
+        if (!subCanonical) {
+          orphanSubTeachers.push({ id: s.id, date: s.date, role: 'substituteTeacher', name: rawSub });
+        } else if (subCanonical !== rawSub) {
+          spacingDriftSubs.push({ id: s.id, date: s.date, role: 'substituteTeacher', actual: rawSub, expected: subCanonical });
+        }
+      }
+
+      if (pId > 0 && s.dayOfWeek && ttByDayNorm[s.dayOfWeek] && absCanonical) {
+        const row = ttByDayNorm[s.dayOfWeek][absNorm] || [];
+        const cell = String(row[pId - 1] || '').trim();
+        if ((!cell || cell === '-') && !isRealSub && !s.isSelf) {
+          phantomPeriods.push({ id: s.id, date: s.date, absentTeacher: absRaw, periodId: pId, subject: s.subject || '' });
+        }
+      }
+    });
+
+    const isHealthy = (
+      duplicateTeachers.length === 0 &&
+      missingGrades.length === 0 &&
+      timetableMismatches.length === 0 &&
+      orphanSubTeachers.length === 0 &&
+      spacingDriftSubs.length === 0 &&
+      phantomPeriods.length === 0
+    );
+
+    return {
+      checkedAt: new Date().toISOString(),
+      source,
+      isHealthy,
+      summary: {
+        teacherCount: teachers.length,
+        subCount: subs.length,
+        daysMatchedCount: 5 - timetableMismatches.length
+      },
+      issues: {
+        duplicateTeachers,
+        missingGrades,
+        timetableMismatches,
+        orphanSubTeachers,
+        spacingDriftSubs,
+        phantomPeriods
+      }
+    };
+  }
+
+  async function repairTimetableAlignment() {
+    const teachers = await getTeachers();
+    const grades = await getTeacherGrades();
+    const alignedTimetables = await getAllTimetables();
+    const cleanGrades = { ...grades };
+    teachers.forEach(name => {
+      if (!cleanGrades[name]) {
+        const norm = normalizeTeacherName(name);
+        const matched = Object.keys(cleanGrades).find(k => normalizeTeacherName(k) === norm);
+        cleanGrades[name] = (matched && cleanGrades[matched]) || 'ป.1-3';
+      }
+    });
+    await saveRosterAndTimetablesBatch(teachers, cleanGrades, alignedTimetables);
+    return { teacherCount: teachers.length, alignedDays: 5 };
+  }
+
+  async function exportDatabaseBackup() {
+    const [settings, periods, calendar, teachers, grades, timetables, substitutions] = await Promise.all([
+      getSchoolSettings(),
+      getPeriods(),
+      getAcademicCalendar(),
+      getTeachers(),
+      getTeacherGrades(),
+      getAllTimetables(),
+      getSubstitutions()
+    ]);
+
+    return {
+      exportedAt: new Date().toISOString(),
+      source: firestoreDb ? 'cloud' : 'local',
+      settings,
+      periods,
+      calendar,
+      teachers,
+      teacherGrades: grades,
+      timetables,
+      substitutions
+    };
   }
 
   const api = {
@@ -1259,6 +1515,7 @@
     getScheduleForTeacher,
     saveDayTimetable,
     saveAllTimetables,
+    saveRosterAndTimetablesBatch,
     getSubstitutions,
     recordSubstitutions,
     deleteSubstitution,
@@ -1266,7 +1523,10 @@
     deleteSubstitutionsForTeacher,
     migrateTeacherNameInSubstitutions,
     clearSubstitutionHistory,
-    seedAllDataToFirebase
+    seedAllDataToFirebase,
+    auditDatabaseIntegrity,
+    repairTimetableAlignment,
+    exportDatabaseBackup
   };
 
   global.TeachDatabase = api;
