@@ -83,6 +83,7 @@
 
   let absentTeachersList = []; 
   let cachedTimetables = {};
+  let cachedTimetablesByName = {};
   let cachedTeachers = [];
   let cachedTeacherGrades = {};
   let cachedPeriods = [];
@@ -93,6 +94,58 @@
   let modalSearchQuery = '';
   let selectedPrintTeacherNames = new Set();
   let pdfModalListenersBound = false;
+
+  function normalizeName(name) {
+    if (global.TeachData && typeof global.TeachData.normalizeTeacherName === 'function') {
+      return global.TeachData.normalizeTeacherName(name);
+    }
+    return String(name || '').trim().replace(/\s+/g, ' ');
+  }
+
+  function resolveGradeForTeacher(name) {
+    if (!cachedTeacherGrades) return 'ป.1-3';
+    if (cachedTeacherGrades[name]) return cachedTeacherGrades[name];
+    const norm = normalizeName(name);
+    const matchedKey = Object.keys(cachedTeacherGrades).find(k => normalizeName(k) === norm);
+    return (matchedKey && cachedTeacherGrades[matchedKey]) || 'ป.1-3';
+  }
+
+  function buildLocalByNameFallback(timetablesMap, teacherList) {
+    if (getDb().buildTimetablesByNameMap) {
+      return getDb().buildTimetablesByNameMap(timetablesMap, teacherList);
+    }
+    const byName = {};
+    const list = Array.isArray(teacherList) && teacherList.length > 0 ? teacherList : TEACHER_NAMES;
+    Object.keys(timetablesMap || {}).forEach(day => {
+      const grid = timetablesMap[day];
+      if (!Array.isArray(grid)) return;
+      byName[day] = {};
+      list.forEach((tName, idx) => {
+        const key = normalizeName(tName);
+        if (key && Array.isArray(grid[idx])) {
+          byName[day][key] = grid[idx];
+        }
+      });
+    });
+    return byName;
+  }
+
+  function getTeacherScheduleForDay(dayName, teacherName) {
+    const norm = normalizeName(teacherName);
+    if (!norm || !dayName) return [];
+    if (cachedTimetablesByName && cachedTimetablesByName[dayName] && Array.isArray(cachedTimetablesByName[dayName][norm])) {
+      return cachedTimetablesByName[dayName][norm];
+    }
+    if (getDb().getScheduleForTeacher) {
+      const found = getDb().getScheduleForTeacher(cachedTimetables, dayName, teacherName, cachedTeachers, cachedTimetablesByName);
+      if (Array.isArray(found)) return found;
+    }
+    const dayTimetable = (cachedTimetables && cachedTimetables[dayName]) || [];
+    const teacherList = Array.isArray(cachedTeachers) ? cachedTeachers : [];
+    let tIdx = teacherList.indexOf(teacherName);
+    if (tIdx < 0) tIdx = teacherList.findIndex(t => normalizeName(t) === norm);
+    return (tIdx >= 0 && Array.isArray(dayTimetable[tIdx])) ? dayTimetable[tIdx] : [];
+  }
 
   async function initSubstitutePage() {
     const container = document.getElementById('view-substitute');
@@ -106,6 +159,7 @@
       cachedTeachers = [...(TEACHER_NAMES || [])];
       cachedTeacherGrades = { ...(DEFAULT_TEACHER_GRADES || {}) };
       cachedTimetables = JSON.parse(JSON.stringify(INITIAL_TIMETABLES || {}));
+      cachedTimetablesByName = buildLocalByNameFallback(cachedTimetables, cachedTeachers);
       cachedSubstitutions = [];
 
       try {
@@ -133,6 +187,19 @@
           if (parsed && typeof parsed === 'object') cachedTimetables = parsed;
         }
 
+        const localByNameRaw = localStorage.getItem('teach_timetables_by_name');
+        if (localByNameRaw) {
+          const parsedByName = JSON.parse(localByNameRaw);
+          if (parsedByName && typeof parsedByName === 'object') {
+            cachedTimetablesByName = parsedByName;
+          }
+        } else {
+          const firstDayRows = cachedTimetables && (cachedTimetables['จันทร์'] || []);
+          if (Array.isArray(firstDayRows) && firstDayRows.length === cachedTeachers.length) {
+            cachedTimetablesByName = buildLocalByNameFallback(cachedTimetables, cachedTeachers);
+          }
+        }
+
         const localSubs = localStorage.getItem('teach_substitutions');
         if (localSubs) {
           const parsed = JSON.parse(localSubs);
@@ -150,7 +217,7 @@
       (async () => {
         try {
           const timeoutPromise = new Promise((_, reject) => 
-            setTimeout(() => reject(new Error("Cloud fetch timeout")), 4500)
+            setTimeout(() => reject(new Error("Cloud fetch timeout")), 12000)
           );
 
           const fetchAllPromise = Promise.all([
@@ -168,15 +235,18 @@
           ]);
 
           let needsRerender = false;
+          let scheduleMetaChanged = false;
           if (settings && typeof settings === 'object') {
             cachedSettings = { ...cachedSettings, ...settings };
             needsRerender = true;
           }
           if (Array.isArray(periods) && periods.length > 0) {
+            if (JSON.stringify(cachedPeriods) !== JSON.stringify(periods)) scheduleMetaChanged = true;
             cachedPeriods = periods;
             needsRerender = true;
           }
           if (Array.isArray(teachers) && teachers.length > 0) {
+            if (JSON.stringify(cachedTeachers) !== JSON.stringify(teachers)) scheduleMetaChanged = true;
             cachedTeachers = teachers;
             needsRerender = true;
           }
@@ -185,7 +255,11 @@
             needsRerender = true;
           }
           if (timetables && typeof timetables === 'object') {
+            if (JSON.stringify(cachedTimetables) !== JSON.stringify(timetables)) scheduleMetaChanged = true;
             cachedTimetables = timetables;
+            cachedTimetablesByName = getDb().getTimetablesByName
+              ? getDb().getTimetablesByName()
+              : buildLocalByNameFallback(cachedTimetables, cachedTeachers);
             needsRerender = true;
           }
           if (Array.isArray(substitutions)) {
@@ -197,15 +271,58 @@
             const hasUnsavedItems = absentTeachersList.some(item => item && !item.isSaved);
             if (!hasUnsavedItems) {
               loadSavedSubstitutionsForCurrentDate();
+            } else {
+              // กรณีผู้ใช้เพิ่ม/แก้การ์ดระหว่างรอโหลดคลาวด์: ซิงก์คาบสอนใหม่ให้การ์ดเดิม (ถ้าตารางอัปเดต) + เติมครูที่บันทึกไว้บนคลาวด์แล้วแต่ยังไม่อยู่บนหน้าจอ
+              if (scheduleMetaChanged) {
+                absentTeachersList.forEach(item => {
+                  if (item && !item.isSaved) {
+                    populateTeacherPeriods(item, false);
+                  }
+                });
+              }
+              const dateStr = toLocalISODate(currentDate);
+              const existingNormSet = new Set(absentTeachersList.map(it => normalizeName(it && it.teacherName)));
+              const cloudToday = (cachedSubstitutions || []).filter(r => r && r.date === dateStr && r.absentTeacher);
+              const cloudMap = {};
+              cloudToday.forEach(r => {
+                const norm = normalizeName(r.absentTeacher);
+                if (existingNormSet.has(norm)) return;
+                if (!cloudMap[norm]) {
+                  cloudMap[norm] = {
+                    teacherName: r.absentTeacher,
+                    leaveType: r.leaveType || 'ไปราชการ',
+                    periods: {},
+                    isSaved: true
+                  };
+                  populateTeacherPeriods(cloudMap[norm]);
+                }
+                const cItem = cloudMap[norm];
+                cItem.leaveType = r.leaveType || cItem.leaveType;
+                mergeSavedRecordIntoItem(cItem, r);
+              });
+              const extraSaved = Object.values(cloudMap);
+              if (extraSaved.length > 0) {
+                absentTeachersList = [...extraSaved, ...absentTeachersList];
+              }
             }
+
             const activeEl = document.activeElement;
             const isTypingInSub = activeEl && container.contains(activeEl) && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT' || activeEl.tagName === 'TEXTAREA');
             const calEl = document.getElementById('sub-date-calendar');
             const isCalOpen = calEl && !calEl.hidden;
             if (!isTypingInSub && !isCalOpen) {
               renderSubstituteUI();
-            } else {
+            } else if (activeEl && activeEl.tagName !== 'SELECT') {
               renderAbsentTeachersCards();
+            } else {
+              // รอให้ผู้ใช้เลือก dropdown หรือปิดปฏิทินเสร็จก่อนจึงค่อยอัปเดตการ์ด เพื่อไม่ให้หน้าจอเด้งทับตอนกด
+              const applyDeferredRerender = () => {
+                renderAbsentTeachersCards();
+              };
+              if (activeEl) {
+                activeEl.addEventListener('change', applyDeferredRerender, { once: true });
+                activeEl.addEventListener('blur', applyDeferredRerender, { once: true });
+              }
             }
           }
         } catch (cloudErr) {
@@ -262,6 +379,48 @@
     }, 2800);
   }
 
+  function mergeSavedRecordIntoItem(item, r) {
+    if (!item || !r || !r.periodId || r.periodId <= 0) return;
+    const cleanSubj = (r.subject || "").trim();
+    const cleanRoom = (r.room || "").trim();
+    const cleanSub = (r.substituteTeacher || "").trim();
+    const isSelf = Boolean(r.isSelf);
+    const hasContent = (cleanSubj && cleanSubj !== '-') || cleanRoom || cleanSub || isSelf;
+    if (!hasContent) return; // ข้ามเรคคอร์ดว่างเปล่า (Phantom empty period)
+
+    if (!item.periods[r.periodId]) {
+      // ป้องกันคาบเกินนอกตารางสอนของครู: นำเข้ามาแสดงเฉพาะกรณีมีการระบุผู้สอนแทนหรือสอนเองไว้จริง
+      const hasScheduleInTimetable = Object.keys(item.periods || {}).length > 0;
+      if (hasScheduleInTimetable && !cleanSub && !isSelf) {
+        return;
+      }
+      item.periods[r.periodId] = {
+        periodId: r.periodId,
+        periodName: `คาบ ${r.periodId}`,
+        periodTime: r.periodTime || '',
+        subject: r.subject || '',
+        room: r.room || '',
+        substituteTeacher: r.substituteTeacher || '',
+        isSelf: isSelf
+      };
+    } else {
+      item.periods[r.periodId].substituteTeacher = r.substituteTeacher || '';
+      item.periods[r.periodId].isSelf = isSelf;
+      if (r.subject) item.periods[r.periodId].subject = r.subject;
+      if (r.room) item.periods[r.periodId].room = r.room;
+      if (r.periodTime) item.periods[r.periodId].periodTime = r.periodTime;
+    }
+  }
+
+  function resolveCanonicalTeacher(rawName) {
+    const raw = String(rawName || '').trim();
+    if (!raw) return '';
+    if (Array.isArray(cachedTeachers) && cachedTeachers.includes(raw)) return raw;
+    const norm = normalizeName(raw);
+    const matched = (cachedTeachers || []).find(t => normalizeName(t) === norm);
+    return matched || raw;
+  }
+
   function loadSavedSubstitutionsForCurrentDate() {
     const dateStr = toLocalISODate(currentDate);
     const recordsToday = (cachedSubstitutions || []).filter(r => r && r.date === dateStr);
@@ -270,42 +429,20 @@
       const map = {};
       recordsToday.forEach(r => {
         if (!r || !r.absentTeacher) return;
-        if (!map[r.absentTeacher]) {
-          map[r.absentTeacher] = {
-            teacherName: r.absentTeacher,
+        const canonicalName = resolveCanonicalTeacher(r.absentTeacher);
+        const key = normalizeName(canonicalName);
+        if (!map[key]) {
+          map[key] = {
+            teacherName: canonicalName,
             leaveType: r.leaveType || 'ไปราชการ',
             periods: {},
             isSaved: true
           };
-          populateTeacherPeriods(map[r.absentTeacher]);
+          populateTeacherPeriods(map[key]);
         }
-        const item = map[r.absentTeacher];
+        const item = map[key];
         item.leaveType = r.leaveType || item.leaveType;
-        if (r.periodId && r.periodId > 0) {
-          const cleanSubj = (r.subject || "").trim();
-          const cleanRoom = (r.room || "").trim();
-          const cleanSub = (r.substituteTeacher || "").trim();
-          const hasContent = (cleanSubj && cleanSubj !== '-') || cleanRoom || cleanSub || Boolean(r.isSelf);
-          if (!hasContent) return; // ข้ามเรคคอร์ดว่างเปล่า (Phantom empty period)
-
-          if (!item.periods[r.periodId]) {
-            item.periods[r.periodId] = {
-              periodId: r.periodId,
-              periodName: `คาบ ${r.periodId}`,
-              periodTime: r.periodTime || '',
-              subject: r.subject || '',
-              room: r.room || '',
-              substituteTeacher: r.substituteTeacher || '',
-              isSelf: Boolean(r.isSelf)
-            };
-          } else {
-            item.periods[r.periodId].substituteTeacher = r.substituteTeacher || '';
-            item.periods[r.periodId].isSelf = Boolean(r.isSelf);
-            if (r.subject) item.periods[r.periodId].subject = r.subject;
-            if (r.room) item.periods[r.periodId].room = r.room;
-            if (r.periodTime) item.periods[r.periodId].periodTime = r.periodTime;
-          }
-        }
+        mergeSavedRecordIntoItem(item, r);
       });
       absentTeachersList = Object.values(map);
     } else {
@@ -315,36 +452,11 @@
 
   function syncSavedStateForTeacher(item) {
     const dateStr = toLocalISODate(currentDate);
-    const records = cachedSubstitutions.filter(r => r.date === dateStr && r.absentTeacher === item.teacherName);
+    const targetNorm = normalizeName(item && item.teacherName);
+    const records = (cachedSubstitutions || []).filter(r => r && r.date === dateStr && normalizeName(r.absentTeacher) === targetNorm);
     if (records.length > 0) {
       item.leaveType = records[0].leaveType || item.leaveType;
-      records.forEach(r => {
-        if (r.periodId && r.periodId > 0) {
-          const cleanSubj = (r.subject || "").trim();
-          const cleanRoom = (r.room || "").trim();
-          const cleanSub = (r.substituteTeacher || "").trim();
-          const hasContent = (cleanSubj && cleanSubj !== '-') || cleanRoom || cleanSub || Boolean(r.isSelf);
-          if (!hasContent) return; // ข้ามเรคคอร์ดว่างเปล่า (Phantom empty period)
-
-          if (!item.periods[r.periodId]) {
-            item.periods[r.periodId] = {
-              periodId: r.periodId,
-              periodName: `คาบ ${r.periodId}`,
-              periodTime: r.periodTime || '',
-              subject: r.subject || '',
-              room: r.room || '',
-              substituteTeacher: r.substituteTeacher || '',
-              isSelf: Boolean(r.isSelf)
-            };
-          } else {
-            item.periods[r.periodId].substituteTeacher = r.substituteTeacher || '';
-            item.periods[r.periodId].isSelf = Boolean(r.isSelf);
-            if (r.subject) item.periods[r.periodId].subject = r.subject;
-            if (r.room) item.periods[r.periodId].room = r.room;
-            if (r.periodTime) item.periods[r.periodId].periodTime = r.periodTime;
-          }
-        }
-      });
+      records.forEach(r => mergeSavedRecordIntoItem(item, r));
       item.isSaved = true;
     } else {
       item.isSaved = false;
@@ -781,15 +893,12 @@
     if (!item) return;
     const dateInfo = formatThaiDate(currentDate);
     const dayName = dateInfo.dayOfWeek;
-    const dayTimetable = (cachedTimetables && cachedTimetables[dayName]) || [];
-    const teacherList = Array.isArray(cachedTeachers) ? cachedTeachers : [];
-    const teacherIndex = teacherList.indexOf(item.teacherName);
     const periodsList = Array.isArray(cachedPeriods) ? cachedPeriods : [];
 
     const previousPeriods = resetExistingAssignments ? {} : (item.periods || {});
     const refreshedPeriods = {};
-    if (teacherIndex >= 0 && dayTimetable[teacherIndex]) {
-      const teacherSchedule = dayTimetable[teacherIndex] || [];
+    const teacherSchedule = getTeacherScheduleForDay(dayName, item.teacherName);
+    if (Array.isArray(teacherSchedule) && teacherSchedule.length > 0) {
       periodsList.forEach((period, pIdx) => {
         if (period && !period.isBreak) {
           const rawClass = teacherSchedule[pIdx] || "";
@@ -870,9 +979,11 @@
               <select class="absent-teacher-select bg-white border border-slate-300/90 rounded-xl px-2 sm:px-2.5 py-1 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm flex-1 min-w-0 sm:flex-initial sm:w-56 cursor-pointer"
                 data-index="${index}">
                 ${teacherList.map(t => {
-                  const g = gradesMap[t] ? ` [${gradesMap[t]}]` : '';
-                  const isChosenByOther = absentTeachersList.some((other, oIdx) => oIdx !== index && other && other.teacherName === t);
-                  return `<option value="${t}" ${item && t === item.teacherName ? 'selected' : ''} ${isChosenByOther ? 'disabled' : ''}>${t}${g}${isChosenByOther ? ' (เลือกแล้ว)' : ''}</option>`;
+                  const gradeLabel = resolveGradeForTeacher(t);
+                  const g = gradeLabel ? ` [${gradeLabel}]` : '';
+                  const isChosenByOther = absentTeachersList.some((other, oIdx) => oIdx !== index && other && normalizeName(other.teacherName) === normalizeName(t));
+                  const isSelected = item && normalizeName(t) === normalizeName(item.teacherName);
+                  return `<option value="${escapeAttr(t)}" ${isSelected ? 'selected' : ''} ${isChosenByOther ? 'disabled' : ''}>${escapeAttr(t)}${escapeAttr(g)}${isChosenByOther ? ' (เลือกแล้ว)' : ''}</option>`;
                 }).join('')}
               </select>
 
@@ -920,7 +1031,7 @@
               })()}
 
               <button class="btn-print-single btn-press text-slate-400 hover:text-indigo-600 p-1.5 rounded-lg hover:bg-indigo-50 transition-colors cursor-pointer shrink-0"
-                data-teacher="${item.teacherName}" title="ดูตัวอย่าง & สั่งพิมพ์เฉพาะคุณครู ${item.teacherName}">
+                data-teacher="${escapeAttr(item.teacherName)}" title="ดูตัวอย่าง & สั่งพิมพ์เฉพาะคุณครู ${escapeAttr(item.teacherName)}">
                 <i data-lucide="printer" class="w-4 h-4"></i>
               </button>
 
@@ -1018,22 +1129,24 @@
                             <option value="">-- เลือกครูสอนแทน --</option>
                             <optgroup label="ครูที่ว่างในคาบนี้ (ว่าง ${normalFreeTeachers.length} ท่าน)">
                               ${normalFreeTeachers.map(t => {
-                                const gradeName = (gradesMap && gradesMap[t.name]) || t.grade || '';
+                                const gradeName = resolveGradeForTeacher(t.name) || t.grade || '';
                                 const g = gradeName ? ` [${gradeName}]` : '';
+                                const isSubSelected = normalizeName(period.substituteTeacher) === normalizeName(t.name);
                                 return `
-                                  <option value="${t.name}" ${period.substituteTeacher === t.name ? 'selected' : ''}>
-                                    ${t.name}${g} (ว่าง ${t.freePeriodsCount} คาบ)
+                                  <option value="${escapeAttr(t.name)}" ${isSubSelected ? 'selected' : ''}>
+                                    ${escapeAttr(t.name)}${escapeAttr(g)} (ว่าง ${t.freePeriodsCount} คาบ)
                                   </option>
                                 `;
                               }).join('')}
                             </optgroup>
                             <optgroup label="ครูที่มีคาบสอนอื่น">
                               ${normalBusyTeachers.map(t => {
-                                const gradeName = (gradesMap && gradesMap[t.name]) || t.grade || '';
+                                const gradeName = resolveGradeForTeacher(t.name) || t.grade || '';
                                 const g = gradeName ? ` [${gradeName}]` : '';
+                                const isSubSelected = normalizeName(period.substituteTeacher) === normalizeName(t.name);
                                 return `
-                                  <option value="${t.name}" ${period.substituteTeacher === t.name ? 'selected' : ''}>
-                                    ⚠️ ${t.name}${g} (${t.busyWith})
+                                  <option value="${escapeAttr(t.name)}" ${isSubSelected ? 'selected' : ''}>
+                                    ⚠️ ${escapeAttr(t.name)}${escapeAttr(g)} (${escapeAttr(t.busyWith)})
                                   </option>
                                 `;
                               }).join('')}
@@ -1041,7 +1154,7 @@
                             ${absentTeachers.length > 0 ? `
                               <optgroup label="ครูที่ลาในวันนี้ (กรณีกลับมาทัน / ช่วยสอนได้)">
                                 ${absentTeachers.map(t => {
-                                  const gradeName = (gradesMap && gradesMap[t.name]) || t.grade || '';
+                                  const gradeName = resolveGradeForTeacher(t.name) || t.grade || '';
                                   const g = gradeName ? ` [${gradeName}]` : '';
                                   const icon = t.isFree ? '🚗' : '⚠️🚗';
                                   let statusText;
@@ -1050,9 +1163,10 @@
                                   } else {
                                     statusText = t.isFree ? `ว่างในคาบนี้ - ${t.leaveType}` : `${t.busyWith} - ${t.leaveType}`;
                                   }
+                                  const isSubSelected = normalizeName(period.substituteTeacher) === normalizeName(t.name);
                                   return `
-                                    <option value="${t.name}" ${period.substituteTeacher === t.name ? 'selected' : ''}>
-                                      ${icon} ${t.name}${g} (${statusText})
+                                    <option value="${escapeAttr(t.name)}" ${isSubSelected ? 'selected' : ''}>
+                                      ${icon} ${escapeAttr(t.name)}${escapeAttr(g)} (${escapeAttr(statusText)})
                                     </option>
                                   `;
                                 }).join('')}
@@ -1304,25 +1418,27 @@
   }
 
   function getAvailableTeachersForPeriod(dayName, periodId, absentTeacherName) {
-    const dayTimetable = (cachedTimetables && cachedTimetables[dayName]) || [];
-    const pIndex = periodId - 1;
     const teacherList = Array.isArray(cachedTeachers) ? cachedTeachers : [];
     const periodsList = Array.isArray(cachedPeriods) ? cachedPeriods : [];
+    const foundPIdx = periodsList.findIndex(p => p && Number(p.id) === Number(periodId));
+    const pIndex = foundPIdx >= 0 ? foundPIdx : (periodId - 1);
+    const absentNorm = normalizeName(absentTeacherName);
 
     return teacherList
       .map(name => {
-        const teacherIdx = teacherList.indexOf(name);
-        const assignedClass = (teacherIdx >= 0 && dayTimetable[teacherIdx]) ? (dayTimetable[teacherIdx][pIndex] || "") : "";
-        const isSelfCard = (name === absentTeacherName);
+        const nameNorm = normalizeName(name);
+        const teacherSchedule = getTeacherScheduleForDay(dayName, name);
+        const assignedClass = (Array.isArray(teacherSchedule) && teacherSchedule[pIndex]) ? teacherSchedule[pIndex] : "";
+        const isSelfCard = (nameNorm === absentNorm);
         
         // ตรวจสอบว่าครูท่านนี้อยู่ในรายการครูที่ลาของวันนี้หรือไม่
-        const absentRecord = absentTeachersList.find(item => item && item.teacherName === name);
+        const absentRecord = absentTeachersList.find(item => item && normalizeName(item.teacherName) === nameNorm);
         const isAbsentToday = Boolean(absentRecord);
         const leaveType = absentRecord ? (absentRecord.leaveType || 'ไปราชการ') : '';
 
         // ตรวจสอบว่าถูกเลือกสอนแทนในคาบนี้ไปแล้วหรือยัง (ข้ามครูที่ลารายการปัจจุบัน เพื่อไม่ให้แจ้งเตือนชนกับตัวเอง)
         const isAlreadySubbingInThisPeriod = absentTeachersList.some(item => 
-          item && item.teacherName !== absentTeacherName && item.periods && item.periods[periodId] && item.periods[periodId].substituteTeacher === name
+          item && normalizeName(item.teacherName) !== absentNorm && item.periods && item.periods[periodId] && normalizeName(item.periods[periodId].substituteTeacher) === nameNorm
         );
 
         // กรณีเป็นครูที่ลาวันนี้: ตรวจดูว่าคาบนี้ของตัวเองถูกตั้งค่าเป็น "สอนเอง" (isSelf) หรือไม่
@@ -1345,9 +1461,9 @@
         let freePeriodsCount = 0;
         periodsList.forEach((period, idx) => {
           if (period && !period.isBreak) {
-            const raw = (teacherIdx >= 0 && dayTimetable[teacherIdx]) ? (dayTimetable[teacherIdx][idx] || "") : "";
+            const raw = (Array.isArray(teacherSchedule) && teacherSchedule[idx]) ? teacherSchedule[idx] : "";
             const isSub = absentTeachersList.some(item => 
-              item && item.teacherName !== absentTeacherName && item.periods && item.periods[period.id] && item.periods[period.id].substituteTeacher === name
+              item && normalizeName(item.teacherName) !== absentNorm && item.periods && item.periods[period.id] && normalizeName(item.periods[period.id].substituteTeacher) === nameNorm
             );
             const isSelf = Boolean(
               absentRecord && absentRecord.periods && absentRecord.periods[period.id] && absentRecord.periods[period.id].isSelf
@@ -1358,7 +1474,7 @@
           }
         });
 
-        const grade = (cachedTeacherGrades && cachedTeacherGrades[name]) || 'ป.1-3';
+        const grade = resolveGradeForTeacher(name);
 
         return {
           name,
@@ -1602,7 +1718,7 @@
         // อัตโนมัติ: ตรวจสอบช่วงชั้นของครูที่อยู่ในหน้านี้
         const validTeachers = pageTeachers.filter(t => t.teacherName && !t.teacherName.includes('...'));
         if (validTeachers.length > 0) {
-          const grades = new Set(validTeachers.map(t => (cachedTeacherGrades && cachedTeacherGrades[t.teacherName]) || 'ป.1-3'));
+          const grades = new Set(validTeachers.map(t => resolveGradeForTeacher(t.teacherName)));
           if (grades.size === 1) {
             const singleGrade = Array.from(grades)[0];
             pageDocSubject = GRADE_DOC_SUBJECTS[singleGrade] || settings.docSubject;
@@ -2000,7 +2116,7 @@
 
     container.innerHTML = absentTeachersList.map(item => {
       const isSelected = selectedPrintTeacherNames.has(item.teacherName);
-      const grade = (cachedTeacherGrades && cachedTeacherGrades[item.teacherName]) || 'ป.1-3';
+      const grade = resolveGradeForTeacher(item.teacherName);
       const band = (GRADE_BANDS || []).find(b => b.key === grade) || (GRADE_BANDS && GRADE_BANDS[0]) || {
         key: 'ป.1-3', badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300'
       };
@@ -2128,7 +2244,7 @@
         const targetGrade = e.currentTarget.dataset.grade;
         selectedPrintTeacherNames = new Set(
           absentTeachersList
-            .filter(t => ((cachedTeacherGrades && cachedTeacherGrades[t.teacherName]) || 'ป.1-3') === targetGrade)
+            .filter(t => resolveGradeForTeacher(t.teacherName) === targetGrade)
             .map(t => t.teacherName)
         );
         renderPdfTeacherSelectorUI();
@@ -2634,16 +2750,16 @@
 
   function filterModalTeachers(currentDayGrid) {
     const searchLower = (modalSearchQuery || '').trim().toLowerCase();
+    const currentDay = modalActiveDay || "จันทร์";
     return (cachedTeachers || []).filter(name => {
       if (searchLower) {
         const matchesName = name.toLowerCase().includes(searchLower);
-        const tIdx = cachedTeachers.indexOf(name);
-        const row = currentDayGrid[tIdx] || [];
+        const row = getTeacherScheduleForDay(currentDay, name);
         const matchesSubject = row.some(cell => cell && cell.toLowerCase().includes(searchLower));
         if (!matchesName && !matchesSubject) return false;
       }
       if (modalGradeFilter !== 'ALL') {
-        const g = (cachedTeacherGrades && cachedTeacherGrades[name]) || 'ป.1-3';
+        const g = resolveGradeForTeacher(name);
         if (g !== modalGradeFilter) return false;
       }
       return true;
@@ -2662,15 +2778,17 @@
       `;
     }
 
+    const currentDay = modalActiveDay || "จันทร์";
+
     return filteredTeachers.map((teacherName) => {
       const tIdx = cachedTeachers.indexOf(teacherName);
-      const grade = (cachedTeacherGrades && cachedTeacherGrades[teacherName]) || 'ป.1-3';
+      const grade = resolveGradeForTeacher(teacherName);
       const band = (GRADE_BANDS || []).find(b => b.key === grade) || (GRADE_BANDS && GRADE_BANDS[0]) || {
         key: 'ป.1-3', label: 'ป.1-3 (เขียวพาสเทล)', badgeClass: 'bg-emerald-200/90 text-emerald-950 border-emerald-300',
         dotClass: 'bg-emerald-500', borderClass: 'border-l-emerald-500', cellBg: 'bg-emerald-50', rowHover: 'hover:bg-emerald-100/80', textClass: 'text-emerald-950'
       };
-      const teacherRow = currentDayGrid[tIdx] || ["", "", "", "", "", "", ""];
-      const isAbsent = absentTeachersList.some(item => item.teacherName === teacherName);
+      const teacherRow = getTeacherScheduleForDay(currentDay, teacherName);
+      const isAbsent = absentTeachersList.some(item => item && normalizeName(item.teacherName) === normalizeName(teacherName));
 
       return `
         <tr class="${isAbsent ? 'bg-rose-50/50 hover:bg-rose-100/60' : `${band.cellBg} ${band.rowHover}`} transition-colors border-l-4 ${isAbsent ? 'border-l-rose-500' : band.borderClass} divide-x divide-slate-200/50">
@@ -2819,7 +2937,7 @@
             </button>
 
             ${(GRADE_BANDS || []).map(b => {
-              const count = (cachedTeachers || []).filter(t => (cachedTeacherGrades[t] || 'ป.1-3') === b.key).length;
+              const count = (cachedTeachers || []).filter(t => resolveGradeForTeacher(t) === b.key).length;
               const isSelected = modalGradeFilter === b.key;
               return `
                 <button type="button" 

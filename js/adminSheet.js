@@ -18,9 +18,25 @@
     saveDayTimetable, 
     saveAllTimetables,
     getSubstitutions,
+    migrateTeacherNameInSubstitutions,
     getFirebaseConfig,
     clearSubstitutionHistory
   } = global.TeachDatabase;
+
+  function normalizeName(name) {
+    if (global.TeachData && typeof global.TeachData.normalizeTeacherName === 'function') {
+      return global.TeachData.normalizeTeacherName(name);
+    }
+    return String(name || '').trim().replace(/\s+/g, ' ');
+  }
+
+  function resolveTeacherGrade(teacherName) {
+    const map = activeTeacherGrades || {};
+    if (map[teacherName]) return map[teacherName];
+    const norm = normalizeName(teacherName);
+    const matchedKey = Object.keys(map).find(k => normalizeName(k) === norm);
+    return (matchedKey && map[matchedKey]) || 'ป.1-3';
+  }
 
   function escapeAttr(val) {
     return String(val ?? '')
@@ -684,8 +700,10 @@
         continue;
       }
 
-      // Normalize multiple spaces in teacher name so matches across days are 100% exact
-      const teacherName = rawTeacher.replace(/\s+/g, ' ').trim();
+      // Normalize multiple spaces in teacher name and preserve exact match with activeTeachers when only spaces differ
+      const collapsedTeacher = rawTeacher.replace(/\s+/g, ' ').trim();
+      const matchedExisting = (activeTeachers || []).find(t => normalizeName(t) === collapsedTeacher);
+      const teacherName = matchedExisting || collapsedTeacher;
       if (!teacherMap[teacherName]) {
         teacherMap[teacherName] = true;
         detectedTeachers.push(teacherName);
@@ -1490,6 +1508,19 @@
           } else {
             await saveDayTimetable(selectedDay, activeTimetables[selectedDay], activeTeachers);
           }
+
+          if (migrateTeacherNameInSubstitutions && Array.isArray(originalTeachersSnapshot) && originalTeachersSnapshot.length === activeTeachers.length) {
+            for (let i = 0; i < activeTeachers.length; i++) {
+              const oldN = String(originalTeachersSnapshot[i] || '').trim();
+              const newN = String(activeTeachers[i] || '').trim();
+              if (oldN && newN && oldN !== newN) {
+                await migrateTeacherNameInSubstitutions(oldN, newN);
+              }
+            }
+            if (getSubstitutions) {
+              activeSubstitutions = (await getSubstitutions()) || activeSubstitutions;
+            }
+          }
           
           isSheetEditMode = false;
           originalTimetablesSnapshot = null;
@@ -2062,15 +2093,27 @@
         const oldName = e.target.dataset.oldname || activeTeachers[idx];
         const newName = e.target.value.trim();
         if (newName && newName !== oldName) {
-          activeTeacherGrades[newName] = activeTeacherGrades[oldName] || "ป.1-3";
-          delete activeTeacherGrades[oldName];
-          activeTeachers[idx] = newName;
-          await saveTeachers(activeTeachers);
-          if (saveTeacherGrades) await saveTeacherGrades(activeTeacherGrades);
-          if (saveAllTimetables) await saveAllTimetables(activeTimetables, activeTeachers);
-          renderPeriodsTab(container);
-          if (global.TeachApp && global.TeachApp.showToast) {
-            global.TeachApp.showToast(`เปลี่ยนชื่อเป็น "${newName}" เรียบร้อยแล้ว`, "success");
+          try {
+            activeTeacherGrades[newName] = activeTeacherGrades[oldName] || "ป.1-3";
+            delete activeTeacherGrades[oldName];
+            activeTeachers[idx] = newName;
+            await saveTeachers(activeTeachers);
+            if (saveTeacherGrades) await saveTeacherGrades(activeTeacherGrades);
+            if (saveAllTimetables) await saveAllTimetables(activeTimetables, activeTeachers);
+            if (migrateTeacherNameInSubstitutions) {
+              await migrateTeacherNameInSubstitutions(oldName, newName);
+              if (getSubstitutions) {
+                activeSubstitutions = (await getSubstitutions()) || activeSubstitutions;
+              }
+            }
+            renderPeriodsTab(container);
+            if (global.TeachApp && global.TeachApp.showToast) {
+              global.TeachApp.showToast(`เปลี่ยนชื่อเป็น "${newName}" และอัปเดตประวัติเรียบร้อยแล้ว`, "success");
+            }
+          } catch (err) {
+            if (global.TeachApp && global.TeachApp.showToast) {
+              global.TeachApp.showToast("เปลี่ยนชื่อไม่สำเร็จ: " + (err.message || err), "error");
+            }
           }
         }
       });
@@ -2872,7 +2915,7 @@
     const teacherGrades = activeTeacherGrades || {};
 
     return teachers.map((teacherName, tIdx) => {
-      const grade = teacherGrades[teacherName] || 'ป.1-3';
+      const grade = resolveTeacherGrade(teacherName);
       const dayPeriods = {
         "จันทร์": 0,
         "อังคาร": 0,
@@ -2910,7 +2953,7 @@
 
       let leavePeriods = 0;
       let subPeriods = 0;
-      const cleanName = String(teacherName || '').trim();
+      const normCleanName = normalizeName(teacherName);
 
       subs.forEach(r => {
         if (!r) return;
@@ -2923,8 +2966,8 @@
         if (pId <= 0) return;
 
         // 1. คาบที่ครูท่านนี้ลา (ขาดการสอนตามตาราง)
-        const absent = String(r.absentTeacher || '').trim();
-        if (absent === cleanName) {
+        const absentNorm = normalizeName(r.absentTeacher);
+        if (absentNorm === normCleanName) {
           // หากตั้งสถานะเป็น "สอนเอง" (isSelf) จะไม่นับเป็นคาบลา
           if (!r.isSelf && !r.isSelfTaught) {
             leavePeriods++;
@@ -2932,8 +2975,9 @@
         }
 
         // 2. คาบที่ครูท่านนี้ไปสอนแทนครูท่านอื่น
-        const sub = String(r.substituteTeacher || '').trim();
-        if (sub === cleanName && !sub.includes('--') && sub !== 'ไม่มีผู้สอนแทน' && sub !== 'ติดสอน') {
+        const subRaw = String(r.substituteTeacher || '').trim();
+        const subNorm = normalizeName(subRaw);
+        if (!r.isSelf && subNorm === normCleanName && !subRaw.includes('--') && subRaw !== 'ไม่มีผู้สอนแทน' && subRaw !== 'ติดสอน') {
           subPeriods++;
         }
       });

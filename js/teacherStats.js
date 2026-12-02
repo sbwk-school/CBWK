@@ -11,6 +11,34 @@
   const deleteSubstitutionsBatch = (...args) => getDB().deleteSubstitutionsBatch(...args);
   const { formatThaiDate, getAdminPin, verifyAdminPin, GRADE_BANDS = [], DEFAULT_TEACHER_GRADES = {} } = global.TeachData || {};
 
+  function normalizeName(name) {
+    if (global.TeachData && typeof global.TeachData.normalizeTeacherName === 'function') {
+      return global.TeachData.normalizeTeacherName(name);
+    }
+    return String(name || '').trim().replace(/\s+/g, ' ');
+  }
+
+  function resolveCanonicalName(rawName) {
+    const raw = String(rawName || '').trim();
+    if (!raw) return '';
+    if (Array.isArray(cachedTeachers) && cachedTeachers.includes(raw)) return raw;
+    const norm = normalizeName(raw);
+    const matched = (cachedTeachers || []).find(t => normalizeName(t) === norm);
+    return matched || raw;
+  }
+
+  function resolveTeacherGrade(name) {
+    const map = cachedTeacherGrades || {};
+    if (map[name]) return map[name];
+    const norm = normalizeName(name);
+    const matchedKey = Object.keys(map).find(k => normalizeName(k) === norm);
+    if (matchedKey && map[matchedKey]) return map[matchedKey];
+    const defMap = DEFAULT_TEACHER_GRADES || {};
+    if (defMap[name]) return defMap[name];
+    const defKey = Object.keys(defMap).find(k => normalizeName(k) === norm);
+    return (defKey && defMap[defKey]) || 'ป.1-3';
+  }
+
   function escapeAttr(val) {
     return String(val ?? '')
       .replace(/&/g, '&amp;')
@@ -56,6 +84,7 @@
     return {
       name,
       subCount: 0,
+      leavePeriodsCount: 0,
       subHistory: [],
       leaveCounts: {
         officialDuty: 0, // ไปราชการ
@@ -77,8 +106,14 @@
     });
 
     cachedSubstitutions.forEach(item => {
-      // 1. สถิติการสอนแทน (ครูที่เป็นผู้สอนแทน)
-      const subName = item.substituteTeacher && item.substituteTeacher.trim();
+      if (!item) return;
+      const pid = Number(item.periodId || 0);
+
+      // 1. สถิติการสอนแทน (ครูที่เป็นผู้สอนแทน — กรองคาบสอนเอง/ข้อความว่างให้ตรงกับหน้าคำนวณคาบสอนจริง)
+      const rawSub = item.substituteTeacher && item.substituteTeacher.trim();
+      const subName = (!item.isSelf && pid > 0 && rawSub && !rawSub.includes('--') && rawSub !== 'ไม่มีผู้สอนแทน' && rawSub !== 'ติดสอน')
+        ? resolveCanonicalName(rawSub)
+        : '';
       if (subName) {
         if (!teacherMap[subName]) {
           teacherMap[subName] = createEmptyTeacherStat(subName);
@@ -88,13 +123,13 @@
       }
 
       // 2. สถิติการลา (ครูที่เป็นผู้ลา)
-      const absentName = item.absentTeacher && item.absentTeacher.trim();
+      const absentName = resolveCanonicalName(item.absentTeacher);
       if (absentName) {
         if (!teacherMap[absentName]) {
           teacherMap[absentName] = createEmptyTeacherStat(absentName);
         }
         const t = teacherMap[absentName];
-        const dateKey = `${item.date || 'unknown'}_${absentName}`;
+        const dateKey = `${item.date || 'unknown'}_${normalizeName(absentName)}`;
         const leaveType = (item.leaveType || 'ไปราชการ').trim();
 
         if (!t.leaveEventsMap[dateKey]) {
@@ -127,10 +162,13 @@
           ev.recordIds.push(item.id);
         }
 
-        if (item.periodId && item.periodId > 0) {
+        if (pid > 0) {
+          if (!item.isSelf && !item.isSelfTaught) {
+            t.leavePeriodsCount++;
+          }
           ev.periods.push({
             id: item.id,
-            periodId: item.periodId,
+            periodId: pid,
             periodTime: item.periodTime || '',
             subject: item.subject || '',
             room: item.room || '',
@@ -141,10 +179,11 @@
       }
     });
 
-    // เรียงประวัติการสอนแทนและประวัติการลาจากวันที่ล่าสุดไปหาเก่าสุด
+    // เรียงประวัติการสอนแทนและประวัติการลาจากวันที่ล่าสุดไปหาเก่าสุด และเรียงคาบในแต่ละวันจากน้อยไปมาก
     Object.values(teacherMap).forEach(t => {
-      t.subHistory.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      t.subHistory.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (Number(a.periodId || 0) - Number(b.periodId || 0)));
       t.leaveEvents.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      t.leaveEvents.forEach(ev => ev.periods.sort((a, b) => a.periodId - b.periodId));
     });
 
     return teacherMap;
@@ -181,7 +220,7 @@
 
     let list = cachedTeachers.map((name, index) => {
       const stats = teacherStatsMap[name] || createEmptyTeacherStat(name);
-      const grade = (cachedTeacherGrades && cachedTeacherGrades[name]) || (DEFAULT_TEACHER_GRADES && DEFAULT_TEACHER_GRADES[name]) || 'ป.1-3';
+      const grade = resolveTeacherGrade(name);
       return {
         originalIndex: index + 1,
         name,
@@ -644,7 +683,7 @@
     const tabBtnLeave = document.getElementById('tab-btn-leave');
 
     title.innerText = `ประวัติและสถิติ: ${teacherName}`;
-    subtitle.innerText = `สอนแทน ${stats.subCount} ครั้ง • ลารวม ${stats.leaveCounts.total} ครั้ง (ราชการ ${stats.leaveCounts.officialDuty} | ลากิจ ${stats.leaveCounts.personal} | ลาป่วย ${stats.leaveCounts.sick})`;
+    subtitle.innerText = `สอนแทน ${stats.subCount} คาบ • ลารวม ${stats.leaveCounts.total} ครั้ง (${stats.leavePeriodsCount || 0} คาบ • ราชการ ${stats.leaveCounts.officialDuty} | ลากิจ ${stats.leaveCounts.personal} | ลาป่วย ${stats.leaveCounts.sick})`;
 
     tabBtnSub.innerText = `ประวัติการสอนแทน (${stats.subCount} ครั้ง)`;
     tabBtnLeave.innerText = `ประวัติการลา (${stats.leaveCounts.total} ครั้ง)`;
@@ -725,14 +764,15 @@
                     const targetPeriodId = Number(targetRecord.periodId || 0);
 
                     // ค้นหารายการทั้งหมดของครูที่ลาในวันดังกล่าวเพื่อคงวิชาและคาบอื่นๆ ไว้
+                    const targetNorm = normalizeName(targetAbsentTeacher);
                     const sameTeacherRecords = (cachedSubstitutions || []).filter(r =>
-                      r && r.date === targetDate && String(r.absentTeacher || '').trim() === targetAbsentTeacher
+                      r && r.date === targetDate && normalizeName(r.absentTeacher) === targetNorm
                     );
 
                     let updatedTeacherRecords = [];
                     if (sameTeacherRecords.length > 0) {
                       updatedTeacherRecords = sameTeacherRecords.map(r => {
-                        if (r.id === targetRecord.id || (Number(r.periodId) === targetPeriodId && r.date === targetDate && String(r.absentTeacher || '').trim() === targetAbsentTeacher)) {
+                        if (r.id === targetRecord.id || (Number(r.periodId) === targetPeriodId && r.date === targetDate && normalizeName(r.absentTeacher) === targetNorm)) {
                           return {
                             ...r,
                             substituteTeacher: '' // ปลดชื่อครูสอนแทนออก ให้กลับเป็นว่าง (--เลือกครูสอนแทน--) โดยคงวิชาและข้อมูลคาบไว้

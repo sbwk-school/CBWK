@@ -5,6 +5,13 @@
 (function(global) {
   const { DEFAULT_SCHOOL_SETTINGS, DEFAULT_PERIODS, DEFAULT_ACADEMIC_CALENDAR = {}, TEACHER_NAMES, DEFAULT_TEACHER_GRADES, INITIAL_TIMETABLES } = global.TeachData;
 
+  function normalizeTeacherName(name) {
+    if (global.TeachData && typeof global.TeachData.normalizeTeacherName === 'function') {
+      return global.TeachData.normalizeTeacherName(name);
+    }
+    return String(name || '').trim().replace(/\s+/g, ' ');
+  }
+
   // ฝังการตั้งค่า Firebase ของคุณโดยตรง
   const DEFAULT_FIREBASE_CONFIG = {
     apiKey: "AIzaSyAoT8TQNKazEsZfSuIdQjsSoG5Y8ZhbJ88",
@@ -24,6 +31,7 @@
     TEACHERS: 'teach_teachers',
     TEACHER_GRADES: 'teach_teacher_grades',
     TIMETABLES: 'teach_timetables',
+    TIMETABLES_BY_NAME: 'teach_timetables_by_name',
     SUBSTITUTIONS: 'teach_substitutions'
   };
 
@@ -144,6 +152,20 @@
   // -------------------------------------------------------------
   // School Settings
   // -------------------------------------------------------------
+  function cacheSchoolSettingsLocal(cleanSettings) {
+    try {
+      const toStore = { ...cleanSettings };
+      delete toStore.rawLogoUrl;
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(toStore));
+    } catch (err) {
+      try {
+        const minimalSettings = { ...cleanSettings, logoUrl: "" };
+        delete minimalSettings.rawLogoUrl;
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(minimalSettings));
+      } catch (e2) {}
+    }
+  }
+
   async function getSchoolSettings() {
     if (firestoreDb) {
       try {
@@ -154,7 +176,9 @@
           if (data.adminPin && String(data.adminPin).trim().length === 4) {
             try { localStorage.setItem('teach_admin_pin', String(data.adminPin).trim()); } catch (e) {}
           }
-          return { ...DEFAULT_SCHOOL_SETTINGS, ...data };
+          const merged = { ...DEFAULT_SCHOOL_SETTINGS, ...data };
+          cacheSchoolSettingsLocal(merged);
+          return merged;
         }
       } catch (e) {
         console.warn("Firestore fetch settings error, fallback to local:", e);
@@ -216,7 +240,11 @@
       try {
         const doc = await firestoreDb.collection('settings').doc('periods').get();
         if (doc.exists && doc.data().periods) {
-          return doc.data().periods;
+          const cloudPeriods = doc.data().periods;
+          try {
+            localStorage.setItem(STORAGE_KEYS.PERIODS, JSON.stringify(cloudPeriods));
+          } catch (e) {}
+          return cloudPeriods;
         }
       } catch (e) {
         console.warn("Firestore fetch periods error:", e);
@@ -255,11 +283,15 @@
         const doc = await firestoreDb.collection('settings').doc('calendar').get();
         if (doc.exists && doc.data()) {
           const data = doc.data();
-          return {
+          const mergedCal = {
             ...DEFAULT_ACADEMIC_CALENDAR,
             ...data,
             holidays: Array.isArray(data.holidays) ? data.holidays : (DEFAULT_ACADEMIC_CALENDAR.holidays || [])
           };
+          try {
+            localStorage.setItem(STORAGE_KEYS.CALENDAR, JSON.stringify(mergedCal));
+          } catch (e) {}
+          return mergedCal;
         }
       } catch (e) {
         console.warn("Firestore fetch academic calendar error:", e);
@@ -314,7 +346,11 @@
       try {
         const doc = await firestoreDb.collection('teachers').doc('list').get();
         if (doc.exists && doc.data().names && doc.data().names.length > 0) {
-          return doc.data().names;
+          const names = doc.data().names;
+          try {
+            localStorage.setItem(STORAGE_KEYS.TEACHERS, JSON.stringify(names));
+          } catch (e) {}
+          return names;
         }
       } catch (e) {
         console.warn("Firestore teachers fetch error:", e);
@@ -350,7 +386,11 @@
       try {
         const doc = await firestoreDb.collection('teachers').doc('list').get();
         if (doc.exists && doc.data().grades) {
-          return { ...(DEFAULT_TEACHER_GRADES || {}), ...doc.data().grades };
+          const mergedGrades = { ...(DEFAULT_TEACHER_GRADES || {}), ...doc.data().grades };
+          try {
+            localStorage.setItem(STORAGE_KEYS.TEACHER_GRADES, JSON.stringify(mergedGrades));
+          } catch (e) {}
+          return mergedGrades;
         }
       } catch (e) {
         console.warn("Firestore fetch teacher grades error:", e);
@@ -425,16 +465,96 @@
     return { map: cleanedMap, changed };
   }
 
+  function buildTimetablesByNameMap(timetablesMap, teacherList) {
+    const byName = {};
+    if (!timetablesMap || typeof timetablesMap !== 'object') return byName;
+    const list = Array.isArray(teacherList) && teacherList.length > 0 ? teacherList : TEACHER_NAMES;
+    Object.keys(timetablesMap).forEach(day => {
+      const grid = timetablesMap[day];
+      if (!Array.isArray(grid)) return;
+      byName[day] = {};
+      list.forEach((tName, idx) => {
+        const key = normalizeTeacherName(tName);
+        if (key && Array.isArray(grid[idx])) {
+          byName[day][key] = grid[idx];
+        }
+      });
+    });
+    return byName;
+  }
+
+  function cacheTimetablesByNameLocal(byNameMap) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.TIMETABLES_BY_NAME, JSON.stringify(byNameMap || {}));
+    } catch (e) {}
+  }
+
+  function getTimetablesByName() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.TIMETABLES_BY_NAME);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (e) {}
+    return buildTimetablesByNameMap(INITIAL_TIMETABLES, TEACHER_NAMES);
+  }
+
+  function getScheduleForTeacher(timetablesMap, dayName, teacherName, teacherList, byNameMap) {
+    const normName = normalizeTeacherName(teacherName);
+    if (!normName || !dayName) return null;
+
+    if (byNameMap && byNameMap[dayName] && Array.isArray(byNameMap[dayName][normName])) {
+      return byNameMap[dayName][normName];
+    }
+
+    const dayGrid = timetablesMap && timetablesMap[dayName];
+    const findRowByIndex = () => {
+      if (!Array.isArray(dayGrid) || !Array.isArray(teacherList) || teacherList.length === 0) return null;
+      let tIdx = teacherList.indexOf(teacherName);
+      if (tIdx < 0) tIdx = teacherList.findIndex(t => normalizeTeacherName(t) === normName);
+      return (tIdx >= 0 && Array.isArray(dayGrid[tIdx])) ? dayGrid[tIdx] : null;
+    };
+
+    if (Array.isArray(dayGrid) && Array.isArray(teacherList) && dayGrid.length === teacherList.length) {
+      const alignedRow = findRowByIndex();
+      if (alignedRow) return alignedRow;
+    }
+
+    const storedByName = getTimetablesByName();
+    if (storedByName && storedByName[dayName] && Array.isArray(storedByName[dayName][normName])) {
+      return storedByName[dayName][normName];
+    }
+
+    return findRowByIndex();
+  }
+
   async function getAllTimetables() {
     if (firestoreDb) {
       try {
-        const snapshot = await firestoreDb.collection('timetables').get();
+        const [snapshot, teachersDoc] = await Promise.all([
+          firestoreDb.collection('timetables').get(),
+          firestoreDb.collection('teachers').doc('list').get().catch(() => null)
+        ]);
+        const canonicalTeachers = (teachersDoc && teachersDoc.exists && Array.isArray(teachersDoc.data().names) && teachersDoc.data().names.length > 0)
+          ? teachersDoc.data().names
+          : null;
+
         if (!snapshot.empty) {
           const result = {};
+          const docTeachersByDay = {};
           let teachersRef = [];
           snapshot.forEach(doc => {
             const data = doc.data();
-            if (Array.isArray(data.teachers) && data.teachers.length > 0) teachersRef = data.teachers;
+            let docTeachers = [];
+            if (Array.isArray(data.teachers) && data.teachers.length > 0) {
+              docTeachers = data.teachers;
+              teachersRef = data.teachers;
+            } else if (Array.isArray(data.rows) && data.rows.length > 0) {
+              docTeachers = data.rows.map(r => r.teacher || '');
+            }
+            docTeachersByDay[doc.id] = docTeachers;
+
             let grid = null;
             if (data.gridJson) {
               try { grid = JSON.parse(data.gridJson); } catch (e) {}
@@ -451,12 +571,53 @@
           const days = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์"];
           const complete = days.every(d => result[d] && result[d].length > 0);
           if (complete) {
-            const { map: cleanResult, changed } = sanitizeTimetablesMap(result);
-            localStorage.setItem(STORAGE_KEYS.TIMETABLES, JSON.stringify(cleanResult));
-            if (changed) {
-              saveAllTimetables(cleanResult, teachersRef.length ? teachersRef : TEACHER_NAMES).catch(() => {});
+            const { map: sanitizedResult, changed } = sanitizeTimetablesMap(result);
+
+            // สร้างแมปตารางสอนผูกกับชื่อครูตรงๆ เพื่อป้องกันปัญหาแถวเยื้อง
+            const byName = {};
+            const refList = canonicalTeachers || (teachersRef.length ? teachersRef : TEACHER_NAMES);
+            days.forEach(d => {
+              byName[d] = {};
+              const dayGrid = sanitizedResult[d] || [];
+              const dTeachers = (docTeachersByDay[d] && docTeachersByDay[d].length > 0) ? docTeachersByDay[d] : refList;
+              dayGrid.forEach((row, idx) => {
+                const tName = dTeachers[idx];
+                const norm = normalizeTeacherName(tName);
+                if (norm && Array.isArray(row)) {
+                  byName[d][norm] = row;
+                }
+              });
+            });
+
+            // จัดเรียงแถวใน sanitizedResult[d] ให้ตรงกับ canonicalTeachers เสมอ
+            const alignedResult = {};
+            days.forEach(d => {
+              const dTeachers = (docTeachersByDay[d] && docTeachersByDay[d].length > 0) ? docTeachersByDay[d] : refList;
+              const matchesCanonical = dTeachers.length === refList.length && dTeachers.every((n, i) => normalizeTeacherName(n) === normalizeTeacherName(refList[i]));
+              if (matchesCanonical || Object.keys(byName[d]).length === 0) {
+                alignedResult[d] = sanitizedResult[d];
+              } else {
+                alignedResult[d] = refList.map((tName, i) => {
+                  const norm = normalizeTeacherName(tName);
+                  return byName[d][norm] || (sanitizedResult[d] && sanitizedResult[d][i]) || ["", "", "", "", "", "", ""];
+                });
+              }
+            });
+
+            try {
+              localStorage.setItem(STORAGE_KEYS.TIMETABLES, JSON.stringify(alignedResult));
+            } catch (e) {}
+            cacheTimetablesByNameLocal(byName);
+            if (canonicalTeachers) {
+              try {
+                localStorage.setItem(STORAGE_KEYS.TEACHERS, JSON.stringify(canonicalTeachers));
+              } catch (e) {}
             }
-            return cleanResult;
+
+            if (changed) {
+              saveAllTimetables(alignedResult, refList).catch(() => {});
+            }
+            return alignedResult;
           }
         }
       } catch (e) {
@@ -469,19 +630,40 @@
       try {
         const parsed = JSON.parse(local);
         const { map: cleanLocal, changed } = sanitizeTimetablesMap(parsed);
-        if (changed) localStorage.setItem(STORAGE_KEYS.TIMETABLES, JSON.stringify(cleanLocal));
+        if (changed) {
+          try { localStorage.setItem(STORAGE_KEYS.TIMETABLES, JSON.stringify(cleanLocal)); } catch (e) {}
+        }
+        const existingByName = localStorage.getItem(STORAGE_KEYS.TIMETABLES_BY_NAME);
+        if (!existingByName) {
+          let localTeachers = TEACHER_NAMES;
+          try {
+            const tRaw = localStorage.getItem(STORAGE_KEYS.TEACHERS);
+            if (tRaw) {
+              const tParsed = JSON.parse(tRaw);
+              if (Array.isArray(tParsed) && tParsed.length > 0) localTeachers = tParsed;
+            }
+          } catch (e) {}
+          const firstDay = cleanLocal["จันทร์"] || [];
+          if (localTeachers.length === firstDay.length) {
+            cacheTimetablesByNameLocal(buildTimetablesByNameMap(cleanLocal, localTeachers));
+          }
+        }
         return cleanLocal;
       } catch (e) {}
     }
 
-    localStorage.setItem(STORAGE_KEYS.TIMETABLES, JSON.stringify(INITIAL_TIMETABLES));
+    try { localStorage.setItem(STORAGE_KEYS.TIMETABLES, JSON.stringify(INITIAL_TIMETABLES)); } catch (e) {}
+    cacheTimetablesByNameLocal(buildTimetablesByNameMap(INITIAL_TIMETABLES, TEACHER_NAMES));
     return JSON.parse(JSON.stringify(INITIAL_TIMETABLES));
   }
 
   async function saveDayTimetable(day, dayGrid, teacherList) {
     const all = await getAllTimetables();
     all[day] = dayGrid;
-    localStorage.setItem(STORAGE_KEYS.TIMETABLES, JSON.stringify(all));
+    try { localStorage.setItem(STORAGE_KEYS.TIMETABLES, JSON.stringify(all)); } catch (e) {}
+    if (Array.isArray(teacherList) && teacherList.length > 0) {
+      cacheTimetablesByNameLocal(buildTimetablesByNameMap(all, teacherList));
+    }
 
     if (firestoreDb) {
       try {
@@ -511,7 +693,10 @@
   }
 
   async function saveAllTimetables(timetablesMap, teacherList) {
-    localStorage.setItem(STORAGE_KEYS.TIMETABLES, JSON.stringify(timetablesMap));
+    try { localStorage.setItem(STORAGE_KEYS.TIMETABLES, JSON.stringify(timetablesMap)); } catch (e) {}
+    if (Array.isArray(teacherList) && teacherList.length > 0) {
+      cacheTimetablesByNameLocal(buildTimetablesByNameMap(timetablesMap, teacherList));
+    }
 
     if (firestoreDb) {
       try {
@@ -716,10 +901,27 @@
       };
     });
 
-    // 3. จัดการใน Firestore: ก่อนบันทึก ให้ค้นหาและลบเอกสารเดิมทั้งหมดของ (date + absentTeacher) เพื่อไม่ให้เอกสารเก่าตกค้าง
+    // Helper สำหรับแบ่ง Batch ไม่ให้เกินโควต้า 500 รายการต่อคำสั่งของ Firestore
+    async function commitFirestoreOps(ops) {
+      if (!firestoreDb || !ops || ops.length === 0) return;
+      const CHUNK_SIZE = 450;
+      for (let i = 0; i < ops.length; i += CHUNK_SIZE) {
+        const batch = firestoreDb.batch();
+        const chunk = ops.slice(i, i + CHUNK_SIZE);
+        chunk.forEach(op => {
+          if (op.type === 'delete') batch.delete(op.ref);
+          else if (op.type === 'set') batch.set(op.ref, op.data);
+          else if (op.type === 'update') batch.update(op.ref, op.data);
+        });
+        await batch.commit();
+      }
+    }
+
+    // 3. จัดการใน Firestore: ลบเอกสารเดิมที่ไม่ได้อยู่ในชุดใหม่ (ป้องกันคาบเก่าค้าง) แล้วบันทึกชุดใหม่
     if (firestoreDb) {
       try {
-        const batch = firestoreDb.batch();
+        const ops = [];
+        const newIdsSet = new Set(newRecordsWithId.map(r => r.id));
 
         for (const pair of targetPairs) {
           const snapshot = await firestoreDb.collection('substitutions')
@@ -728,23 +930,30 @@
             .get();
 
           snapshot.forEach(doc => {
-            batch.delete(doc.ref);
+            if (!newIdsSet.has(doc.id)) {
+              ops.push({ type: 'delete', ref: doc.ref });
+            }
           });
         }
 
+        const serverTs = (typeof firebase !== 'undefined' && firebase.firestore && firebase.firestore.FieldValue)
+          ? firebase.firestore.FieldValue.serverTimestamp()
+          : new Date();
+
         newRecordsWithId.forEach(r => {
           const docRef = firestoreDb.collection('substitutions').doc(r.id);
-          const serverTs = (typeof firebase !== 'undefined' && firebase.firestore && firebase.firestore.FieldValue)
-            ? firebase.firestore.FieldValue.serverTimestamp()
-            : new Date();
-          batch.set(docRef, {
-            ...r,
-            createdAt: serverTs,
-            updatedAt: serverTs
+          ops.push({
+            type: 'set',
+            ref: docRef,
+            data: {
+              ...r,
+              createdAt: serverTs,
+              updatedAt: serverTs
+            }
           });
         });
 
-        await batch.commit();
+        await commitFirestoreOps(ops);
       } catch (e) {
         console.error("Firestore record substitutions error:", e);
         throw new Error("ไม่สามารถบันทึกข้อมูลลง Firebase ได้: " + (e.message || e));
@@ -866,6 +1075,108 @@
     return deletedCount;
   }
 
+  async function migrateTeacherNameInSubstitutions(oldName, newName) {
+    const cleanOld = String(oldName || '').trim();
+    const cleanNew = String(newName || '').trim();
+    if (!cleanOld || !cleanNew || cleanOld === cleanNew) return 0;
+
+    let updatedCount = 0;
+
+    if (firestoreDb) {
+      try {
+        const [absentSnap, subSnap] = await Promise.all([
+          firestoreDb.collection('substitutions').where('absentTeacher', '==', cleanOld).get(),
+          firestoreDb.collection('substitutions').where('substituteTeacher', '==', cleanOld).get()
+        ]);
+
+        const docMap = new Map();
+        absentSnap.forEach(doc => docMap.set(doc.id, { ref: doc.ref, data: doc.data() || {} }));
+        subSnap.forEach(doc => {
+          if (!docMap.has(doc.id)) docMap.set(doc.id, { ref: doc.ref, data: doc.data() || {} });
+        });
+
+        if (docMap.size > 0) {
+          const serverTs = (typeof firebase !== 'undefined' && firebase.firestore && firebase.firestore.FieldValue)
+            ? firebase.firestore.FieldValue.serverTimestamp()
+            : new Date();
+          const ops = [];
+
+          docMap.forEach(({ ref, data }, docId) => {
+            const wasAbsent = String(data.absentTeacher || '').trim() === cleanOld;
+            const wasSub = String(data.substituteTeacher || '').trim() === cleanOld;
+            if (!wasAbsent && !wasSub) return;
+
+            updatedCount++;
+            if (wasAbsent) {
+              const newId = buildSubstitutionDocId(data.date, cleanNew, data.periodId);
+              const nextData = {
+                ...data,
+                id: newId,
+                absentTeacher: cleanNew,
+                substituteTeacher: wasSub ? cleanNew : (data.substituteTeacher || ''),
+                updatedAt: serverTs
+              };
+              const targetRef = firestoreDb.collection('substitutions').doc(newId);
+              ops.push({ type: 'set', ref: targetRef, data: nextData });
+              if (newId !== docId) {
+                ops.push({ type: 'delete', ref });
+              }
+            } else {
+              ops.push({
+                type: 'update',
+                ref,
+                data: {
+                  substituteTeacher: cleanNew,
+                  updatedAt: serverTs
+                }
+              });
+            }
+          });
+
+          const CHUNK_SIZE = 450;
+          for (let i = 0; i < ops.length; i += CHUNK_SIZE) {
+            const batch = firestoreDb.batch();
+            ops.slice(i, i + CHUNK_SIZE).forEach(op => {
+              if (op.type === 'delete') batch.delete(op.ref);
+              else if (op.type === 'set') batch.set(op.ref, op.data);
+              else if (op.type === 'update') batch.update(op.ref, op.data);
+            });
+            await batch.commit();
+          }
+        }
+      } catch (e) {
+        console.error("Firestore migrate teacher name error:", e);
+        throw new Error("อัปเดตประวัติการสอนแทนหลังเปลี่ยนชื่อครูไม่สำเร็จ: " + (e.message || e));
+      }
+    }
+
+    const current = getLocalSubstitutionsCached();
+    if (Array.isArray(current) && current.length > 0) {
+      let localChanged = false;
+      const migrated = current.map(r => {
+        if (!r) return r;
+        const wasAbsent = String(r.absentTeacher || '').trim() === cleanOld;
+        const wasSub = String(r.substituteTeacher || '').trim() === cleanOld;
+        if (!wasAbsent && !wasSub) return r;
+        localChanged = true;
+        return {
+          ...r,
+          id: wasAbsent ? buildSubstitutionDocId(r.date, cleanNew, r.periodId) : r.id,
+          absentTeacher: wasAbsent ? cleanNew : r.absentTeacher,
+          substituteTeacher: wasSub ? cleanNew : r.substituteTeacher
+        };
+      });
+      if (localChanged) {
+        const { cleanList } = deduplicateSubstitutions(migrated);
+        try {
+          localStorage.setItem(STORAGE_KEYS.SUBSTITUTIONS, JSON.stringify(cleanList));
+        } catch (e) {}
+      }
+    }
+
+    return updatedCount;
+  }
+
   // -------------------------------------------------------------
   // Seed All Data to Firebase
   // -------------------------------------------------------------
@@ -943,6 +1254,9 @@
     getTeacherGrades,
     saveTeacherGrades,
     getAllTimetables,
+    buildTimetablesByNameMap,
+    getTimetablesByName,
+    getScheduleForTeacher,
     saveDayTimetable,
     saveAllTimetables,
     getSubstitutions,
@@ -950,6 +1264,7 @@
     deleteSubstitution,
     deleteSubstitutionsBatch,
     deleteSubstitutionsForTeacher,
+    migrateTeacherNameInSubstitutions,
     clearSubstitutionHistory,
     seedAllDataToFirebase
   };
